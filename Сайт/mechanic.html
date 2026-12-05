@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Авточек — Профиль механика</title>
+  <link rel="stylesheet" href="mechanics.css">
+</head>
+<body class="mechanics-site mechanic-page">
+  <button class="mechanics-menu-backdrop" type="button" aria-label="Закрыть меню" data-mechanics-menu-backdrop hidden></button>
+  <header class="mechanics-mobilebar">
+    <button class="btn btn-ghost mechanics-menu-toggle" type="button" aria-expanded="false" aria-controls="mechanicsSidebar" data-mechanics-menu-toggle>☰ Меню</button>
+    <a class="btn btn-ghost" href="mechanics.html">← К каталогу механиков</a>
+  </header>
+  <div class="mechanics-layout">
+    <aside class="mechanics-sidebar" id="mechanicsSidebar" data-mechanics-sidebar>
+      <a class="mechanics-brand" href="mechanic.html">Авточек <span>Механики</span></a>
+      <a class="btn btn-secondary mechanics-back" href="Авточек — проверка авто по VIN.html">← Назад к проверке авто</a>
+      <nav class="mechanics-nav" aria-label="Раздел механиков">
+        <a href="mechanics.html">Механики</a>
+        <a href="mechanic-tools.html">Для механиков</a>
+        <a href="young-mechanic.html">Молодой механик</a>
+      </nav>
+      <button id="visitorLocationButton" class="location-header-button" type="button">Место: Израиль · выбрать</button>
+      <a class="mechanics-admin-link" href="admin-helper.html">Помощник для объявлений</a>
+    </aside>
+
+    <main class="mechanics-main">
+      <div class="mechanics-content">
+        <div id="mechanicNotFound" class="card" hidden>
+          <h2>Механик не найден</h2>
+          <p class="sub">Объявление с таким номером не существует.</p>
+          <a class="btn btn-primary" href="mechanics.html">Вернуться к каталогу</a>
+        </div>
+
+        <section id="mechanicProfile" class="card" hidden>
+          <div class="mechanic-profile-header">
+            <div class="mechanic-profile-photo-wrap">
+              <img id="mechanicProfilePhoto" src="" alt="" class="mechanic-profile-photo">
+              <div id="mechanicProfilePhotoFallback" class="mechanic-profile-photo mechanic-profile-photo-fallback">
+                <svg class="mechanic-wrench-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4l1.6 1.6a1 1 0 0 0 1.4 1.4"/></svg>
+              </div>
+            </div>
+            <div class="mechanic-profile-info">
+              <h1 id="mechanicProfileName">Механик</h1>
+              <p id="mechanicProfileLocation" class="sub">Город · Адрес</p>
+              <span id="mechanicProfileExample" class="mechanic-profile-example">Пример</span>
+            </div>
+          </div>
+
+          <div class="mechanic-profile-body">
+            <div class="mechanic-profile-column">
+              <h3>Описание услуг</h3>
+              <p id="mechanicProfileDescription" class="sub"></p>
+
+              <h3>Категории</h3>
+              <div id="mechanicProfileCategories" class="mechanic-profile-categories"></div>
+
+              <h3>Часы работы</h3>
+              <p id="mechanicProfileHours" class="sub"></p>
+
+              <h3>Адрес</h3>
+              <p id="mechanicProfileAddress" class="sub"></p>
+            </div>
+
+            <div class="mechanic-profile-column">
+              <div id="mechanicProfilePurchase" class="mechanic-profile-purchase-card" hidden>
+                <span class="mechanic-profile-purchase-badge">Выезд на покупку</span>
+                <p id="mechanicProfilePurchaseAreas" class="sub"></p>
+                <p id="mechanicProfilePurchasePrice" class="sub"></p>
+              </div>
+
+              <div class="mechanic-profile-contacts">
+                <h3>Телефон</h3>
+                <p id="mechanicProfilePhone" class="mechanic-profile-phone">—</p>
+                <div class="mechanic-profile-actions">
+                  <a id="mechanicProfileCall" class="btn btn-primary" hidden>Позвонить</a>
+                  <button id="mechanicProfileCopyPhone" class="btn btn-ghost" hidden>Скопировать номер</button>
+                  <a id="mechanicProfileWhatsApp" class="btn btn-success">Написать в WhatsApp</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="mechanicWrite" class="card mechanic-write-card">
+          <h2>Написать механику</h2>
+          <p class="sub">Сообщение отправится в WhatsApp. Мы не сохраняем ваши данные.</p>
+
+          <form id="mechanicWriteForm" novalidate>
+            <label class="field">Ваше имя
+              <input class="field" id="writeYourName" type="text" maxlength="80" placeholder="Иван">
+            </label>
+
+            <label class="field">Марка и модель машины
+              <input class="field" id="writeCarModel" type="text" maxlength="100" placeholder="Toyota Camry 2015">
+            </label>
+
+            <label class="field">Год выпуска
+              <input class="field" id="writeCarYear" type="number" min="1900" max="2100" placeholder="2015">
+            </label>
+
+            <label class="field">Что случилось
+              <textarea class="field" id="writeProblem" maxlength="1000" placeholder="Опишите неисправность или услугу"></textarea>
+            </label>
+
+            <div class="mechanic-write-quick">
+              <span class="mechanic-write-quick-label">Быстро:</span>
+              <button type="button" class="btn btn-secondary btn-quick" data-quick="Нужен ремонт">Нужен ремонт</button>
+              <button type="button" class="btn btn-secondary btn-quick" data-quick="Диагностика">Диагностика</button>
+              <button type="button" class="btn btn-secondary btn-quick" data-quick="Проверить машину перед покупкой">Проверить машину перед покупкой</button>
+            </div>
+
+            <p id="mechanicWriteHint" class="mechanic-write-hint" hidden>Заполните все поля, чтобы отправить сообщение.</p>
+
+            <button type="submit" id="mechanicWriteSend" class="btn btn-success">Отправить в WhatsApp</button>
+          </form>
+
+          <p id="mechanicWriteNote" class="mechanic-write-note">Сообщение отправится, когда вы нажмёте “Отправить” в WhatsApp</p>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <dialog id="locationDialog" class="location-dialog" aria-labelledby="locationDialogTitle">
+    <h2 id="locationDialogTitle">Откуда вы?</h2>
+    <p class="sub">Выбор сохранится только в этом браузере и поможет сначала показать механиков рядом.</p>
+    <div class="location-dialog-fields">
+      <label>Страна<select id="visitorCountry" class="field"></select></label>
+      <label id="otherCountryField" hidden>Другая страна
+        <input id="visitorOtherCountry" class="field" maxlength="80" autocomplete="country-name" placeholder="Введите страну">
+      </label>
+      <label>Город
+        <input id="visitorCity" class="field" list="israelCities" maxlength="100" autocomplete="address-level2" placeholder="Начните вводить город">
+        <datalist id="israelCities"></datalist>
+      </label>
+    </div>
+    <p class="location-help">Город не отправляется на сервер. Геолокация браузера не используется.</p>
+    <div class="location-dialog-actions">
+      <button id="skipLocation" class="btn btn-ghost" type="button">Пропустить</button>
+      <button id="saveLocation" class="btn btn-primary" type="button">Сохранить</button>
+    </div>
+  </dialog>
+
+  <script src="mechanics-data.js"></script>
+  <script src="location-preferences.js"></script>
+  <script src="mechanic.js"></script>
+  <script src="mechanics-nav.js"></script>
+</body>
+</html>

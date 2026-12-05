@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Авточек — Механики</title>
+  <link rel="stylesheet" href="mechanics.css">
+</head>
+<body class="mechanics-site">
+  <button class="mechanics-menu-backdrop" type="button" aria-label="Закрыть меню" data-mechanics-menu-backdrop hidden></button>
+  <header class="mechanics-mobilebar">
+    <button class="btn btn-ghost mechanics-menu-toggle" type="button" aria-expanded="false" aria-controls="mechanicsSidebar" data-mechanics-menu-toggle>☰ Меню</button>
+    <a class="btn btn-ghost" href="Авточек — проверка авто по VIN.html">← Назад к проверке авто</a>
+  </header>
+  <div class="mechanics-layout">
+    <aside class="mechanics-sidebar" id="mechanicsSidebar" data-mechanics-sidebar>
+      <a class="mechanics-brand" href="mechanics.html">Авточек <span>Механики</span></a>
+      <a class="btn btn-secondary mechanics-back" href="Авточек — проверка авто по VIN.html">← Назад к проверке авто</a>
+      <nav class="mechanics-nav" aria-label="Раздел механиков">
+        <a href="mechanics.html" aria-current="page">Механики</a>
+        <a href="mechanic-tools.html">Для механиков</a>
+        <a href="young-mechanic.html">Молодой механик</a>
+      </nav>
+      <button id="visitorLocationButton" class="location-header-button" type="button">Место: Израиль · выбрать</button>
+      <a class="mechanics-admin-link" href="admin-helper.html">Помощник для объявлений</a>
+    </aside>
+
+    <main class="mechanics-main">
+      <div class="mechanics-content">
+        <div class="eyebrow">Каталог услуг</div>
+        <h1>Механики</h1>
+        <p class="sub">Список объявлений загружается из локального справочника. Новые заявки отправляются владельцу через WhatsApp и не сохраняются на сайте.</p>
+        <div class="note mechanic-disclaimer">Сайт не проверяет квалификацию механиков и не отвечает за результат осмотра. Осмотр механиком не заменяет проверку в лицензированном институте (מכון בדיקה).</div>
+
+        <div class="mechanic-directory-grid">
+          <section class="card" aria-labelledby="mechanicFormTitle">
+            <h2 id="mechanicFormTitle">Добавить услугу</h2>
+            <p class="sub">Объявление появится после проверки. После заявки отправьте фотографии в WhatsApp; владелец сайта разместит их в папке <code>images/mechanics</code>.</p>
+            <form id="mechanicsForm" class="mechanic-directory-form" novalidate>
+              <label class="field">Имя или название гаража
+                <input class="field" id="mechanicName" name="name" maxlength="80" autocomplete="organization" required>
+              </label>
+              <label class="field">Номер телефона
+                <input class="field" id="mechanicPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="050-123-4567" required>
+              </label>
+              <label class="field">Город
+                <input class="field" id="mechanicCity" name="city" maxlength="80" autocomplete="address-level2" required>
+              </label>
+              <label class="field" id="mechanicAddressField">Адрес мастерской
+                <input class="field" id="mechanicAddress" name="address" maxlength="200" autocomplete="street-address" required>
+              </label>
+              <label class="chip-check"><input id="mechanicMobileService" type="checkbox" name="mobile_service"> Выезжаю к клиенту</label>
+              <label class="field">Описание услуг
+                <textarea class="field" id="mechanicDescription" name="description" maxlength="1200" required></textarea>
+              </label>
+              <fieldset class="directory-fieldset">
+                <legend>Категории услуг</legend>
+                <div class="chip-grid">
+                  <label class="chip-check"><input type="checkbox" name="categories" value="engine"> Двигатель</label>
+                  <label class="chip-check"><input type="checkbox" name="categories" value="electrics"> Электрика</label>
+                  <label class="chip-check"><input type="checkbox" name="categories" value="brakes"> Тормоза</label>
+                  <label class="chip-check"><input type="checkbox" name="categories" value="ac"> Кондиционер</label>
+                  <label class="chip-check"><input type="checkbox" name="categories" value="body"> Кузов</label>
+                  <label class="chip-check"><input type="checkbox" name="categories" value="tires"> Шины</label>
+                  <label class="chip-check"><input type="checkbox" name="categories" value="diagnostics"> Диагностика</label>
+                </div>
+              </fieldset>
+              <label class="field">Часы работы (необязательно)
+                <input class="field" id="mechanicHours" name="hours" maxlength="120" placeholder="Например, вс–чт 08:00–17:00">
+              </label>
+              <label class="chip-check"><input id="mechanicPurchaseCheck" type="checkbox" name="purchase_check"> Выезжаю помочь с покупкой машины</label>
+              <div id="purchaseInspectionFields" class="mechanic-directory-form" hidden>
+                <label class="field">Города или районы выезда
+                  <input class="field" id="mechanicTravelAreas" name="travel_areas" maxlength="200">
+                </label>
+                <label class="field">Цена, ₪
+                  <input class="field money" id="mechanicTravelPrice" name="travel_price" type="number" min="0" max="100000" step="1">
+                </label>
+                <label class="chip-check"><input id="mechanicTravelPriceNegotiable" type="checkbox" name="travel_price_negotiable"> По договорённости</label>
+                <fieldset class="directory-fieldset">
+                  <legend>Что входит в проверку</legend>
+                  <div class="chip-grid">
+                    <label class="chip-check"><input type="checkbox" name="travel_includes" value="body"> Кузов</label>
+                    <label class="chip-check"><input type="checkbox" name="travel_includes" value="engine"> Двигатель</label>
+                    <label class="chip-check"><input type="checkbox" name="travel_includes" value="transmission"> Коробка</label>
+                    <label class="chip-check"><input type="checkbox" name="travel_includes" value="computer_diagnostics"> Компьютерная диагностика</label>
+                    <label class="chip-check"><input type="checkbox" name="travel_includes" value="test_drive"> Тест-драйв</label>
+                    <label class="chip-check"><input type="checkbox" name="travel_includes" value="documents"> Проверка документов</label>
+                  </div>
+                </fieldset>
+              </div>
+              <label class="chip-check"><input id="mechanicConsent" type="checkbox" name="consent" required> Согласен на публикацию моих данных на сайте</label>
+              <button id="submitMechanicListing" class="btn btn-primary" type="submit">Отправить заявку в WhatsApp</button>
+              <button id="copyMechanicsRequest" class="btn btn-ghost" type="button" hidden>Скопировать заявку</button>
+              <p id="mechanicsFormStatus" class="sub" role="status" aria-live="polite"></p>
+            </form>
+            <p class="mechanic-note">Номер WhatsApp владельца указывается один раз в настройке <code>whatsappNumber</code> файла <code>mechanics-data.js</code>.</p>
+          </section>
+
+          <section aria-labelledby="mechanicsListTitle">
+            <div class="card">
+              <h2 id="mechanicsListTitle">Найти механика</h2>
+              <div class="mechanic-directory-filters">
+                <input class="field" id="mechanicsSearch" type="search" placeholder="Поиск по имени, услуге или описанию" aria-label="Поиск механиков">
+                <select class="field" id="mechanicsCityFilter" aria-label="Фильтр по городу"><option value="">Все города</option></select>
+                <select class="field" id="mechanicsCategoryFilter" aria-label="Фильтр по категории">
+                  <option value="">Все категории</option>
+                  <option value="engine">Двигатель</option>
+                  <option value="electrics">Электрика</option>
+                  <option value="brakes">Тормоза</option>
+                  <option value="ac">Кондиционер</option>
+                  <option value="body">Кузов</option>
+                  <option value="tires">Шины</option>
+                  <option value="diagnostics">Диагностика</option>
+                </select>
+                <input class="field" id="mechanicsTravelAreaFilter" type="search" maxlength="200" placeholder="Район выезда на покупку" aria-label="Фильтр по району выезда">
+                <label class="chip-check"><input id="mechanicsPurchaseOnly" type="checkbox"> Только с выездом на покупку</label>
+              </div>
+              <button id="clearMechanicsFilters" class="btn btn-ghost btn-sm" type="button">Сбросить фильтры</button>
+              <p id="mechanicsStatus" class="sub" role="status" aria-live="polite"></p>
+              <div id="mechanicsList" class="mechanic-directory-list" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="locationDialog" class="location-dialog" aria-labelledby="locationDialogTitle">
+    <h2 id="locationDialogTitle">Откуда вы?</h2>
+    <p class="sub">Выбор сохранится только в этом браузере и поможет сначала показать механиков рядом.</p>
+    <div class="location-dialog-fields">
+      <label>Страна<select id="visitorCountry" class="field"></select></label>
+      <label id="otherCountryField" hidden>Другая страна
+        <input id="visitorOtherCountry" class="field" maxlength="80" autocomplete="country-name" placeholder="Введите страну">
+      </label>
+      <label>Город
+        <input id="visitorCity" class="field" list="israelCities" maxlength="100" autocomplete="address-level2" placeholder="Начните вводить город">
+        <datalist id="israelCities"></datalist>
+      </label>
+    </div>
+    <p class="location-help">Город не отправляется на сервер. Геолокация браузера не используется.</p>
+    <div class="location-dialog-actions">
+      <button id="skipLocation" class="btn btn-ghost" type="button">Пропустить</button>
+      <button id="saveLocation" class="btn btn-primary" type="button">Сохранить</button>
+    </div>
+  </dialog>
+
+  <script src="mechanics-data.js"></script>
+  <script src="location-preferences.js"></script>
+  <script src="mechanics-directory.js"></script>
+  <script src="mechanics-nav.js"></script>
+</body>
+</html>

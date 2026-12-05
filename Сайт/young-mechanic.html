@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Авточек — Молодой механик</title>
+  <link rel="stylesheet" href="mechanics.css">
+</head>
+<body class="mechanics-site">
+  <button class="mechanics-menu-backdrop" type="button" aria-label="Закрыть меню" data-mechanics-menu-backdrop hidden></button>
+  <header class="mechanics-mobilebar">
+    <button class="btn btn-ghost mechanics-menu-toggle" type="button" aria-expanded="false" aria-controls="mechanicsSidebar" data-mechanics-menu-toggle>☰ Меню</button>
+    <a class="btn btn-ghost" href="Авточек — проверка авто по VIN.html">← Назад к проверке авто</a>
+  </header>
+  <div class="mechanics-layout">
+    <aside class="mechanics-sidebar" id="mechanicsSidebar" data-mechanics-sidebar>
+      <a class="mechanics-brand" href="mechanics.html">Авточек <span>Механики</span></a>
+      <a class="btn btn-secondary mechanics-back" href="Авточек — проверка авто по VIN.html">← Назад к проверке авто</a>
+      <nav class="mechanics-nav" aria-label="Раздел механиков">
+        <a href="mechanics.html">Механики</a>
+        <a href="mechanic-tools.html">Для механиков</a>
+        <a href="young-mechanic.html" aria-current="page">Молодой механик</a>
+      </nav>
+      <a class="mechanics-admin-link" href="admin-helper.html">Помощник для объявлений</a>
+    </aside>
+    <main class="mechanics-main">
+      <div class="mechanics-content">
+        <div class="eyebrow">Обучение и безопасная практика</div>
+        <h1>Молодой механик</h1>
+        <p class="sub">Путь новичка: сначала безопасность и понимание симптома, затем проверка по руководству и практика под присмотром наставника.</p>
+        <div class="note" role="note" style="margin-top:20px">
+          <b>Главное правило: безопасность важнее ремонта.</b>
+          <ul>
+            <li>Поставь автомобиль на ровное место, включи стояночный тормоз и убери ключ. Не работай под машиной, удерживаемой только домкратом: нужны подходящие опоры и точки подъёма из руководства.</li>
+            <li>Не открывай крышку горячей системы охлаждения и не трогай движущиеся или горячие детали.</li>
+            <li>Не работай самостоятельно с тормозами, подушками безопасности, топливом под давлением и высоковольтной системой гибрида/электромобиля. Обратись к наставнику или специалисту.</li>
+          </ul>
+        </div>
+        <section style="padding-top:34px">
+          <h2>Как учиться</h2>
+          <div class="learning-steps">
+            <article class="card learning-step"><span class="tag">Шаг 1</span><h3>Освой безопасность и инструмент</h3><p class="sub">Средства защиты, организация рабочего места, фиксация автомобиля, назначение ручного инструмента и правила подъёма машины.</p></article>
+            <article class="card learning-step"><span class="tag">Шаг 2</span><h3>Изучи основы автомобиля</h3><p class="sub">Двигатель, охлаждение, смазка, тормоза, подвеска, аккумулятор и электрика. Учись находить узлы в руководстве именно своей машины.</p></article>
+            <article class="card learning-step"><span class="tag">Шаг 3</span><h3>Сначала наблюдай и записывай</h3><p class="sub">Уточни, когда появляется симптом, что ему предшествовало, какие лампы горят и какие условия влияют. Не меняй детали наугад.</p></article>
+            <article class="card learning-step"><span class="tag">Шаг 4</span><h3>Проверяй гипотезы</h3><p class="sub">Начни с безопасного осмотра, затем следуй диагностической процедуре и спецификациям производителя. Код ошибки — подсказка, а не готовый диагноз.</p></article>
+            <article class="card learning-step"><span class="tag">Шаг 5</span><h3>Практикуйся с наставником</h3><p class="sub">Начинай с простых учебных задач. Перед ремонтом сложных систем попроси опытного механика проверить план и результат.</p></article>
+            <article class="card learning-step"><span class="tag">Шаг 6</span><h3>Веди журнал обучения</h3><p class="sub">Записывай жалобу, проверки, найденную причину, выполненную работу и итоговую проверку. Так ты научишься объяснять решение, а не угадывать.</p></article>
+          </div>
+        </section>
+        <section style="padding-top:44px">
+          <h2>Что делать, если…</h2>
+          <p class="sub">Это безопасные первые действия, а не инструкция по ремонту. Если ситуация опасная — отойди и вызови помощь.</p>
+          <div class="mechanic-grid">
+            <article class="card"><h3>Двигатель перегревается</h3><p class="sub">Остановись в безопасном месте, включи аварийную сигнализацию и заглуши двигатель. Не открывай крышку радиатора или бачка, пока система горячая. Если температура не нормализуется или есть пар/утечка — не продолжай путь, вызови эвакуатор.</p></article>
+            <article class="card"><h3>Загорелась красная лампа масла</h3><p class="sub">Как только безопасно остановишься, заглуши двигатель. Не продолжай движение «до сервиса»: можно быстро повредить мотор. Не запускай снова до проверки уровня и причины по руководству или специалистом; при сомнениях вызывай эвакуатор.</p></article>
+            <article class="card"><h3>Горит Check Engine</h3><p class="sub">Если лампа мигает, двигатель трясёт, пропала мощность или появился дым — безопасно остановись и заглуши мотор. Если лампа горит постоянно и машина ведёт себя обычно, запиши симптомы и код сканера для диагностики; не стирай код до проверки.</p></article>
+            <article class="card"><h3>Машина не заводится</h3><p class="sub">Убедись, что автомобиль стоит в безопасном месте и селектор в P или нейтрали согласно руководству. Запиши, что происходит при запуске и какие индикаторы горят. Не замыкай контакты и не подключай пусковое устройство без инструкции для этой машины; при запахе топлива, дыме или нагреве отойди и вызови помощь.</p></article>
+            <article class="card"><h3>Педаль тормоза стала мягкой или тормоза работают необычно</h3><p class="sub">Остановись безопасно и не продолжай движение. Не проверяй тормоза на дороге и не отправляй машину в поездку своим ходом. Нужна профессиональная диагностика и, как правило, эвакуатор.</p></article>
+            <article class="card"><h3>Прокол колеса на дороге</h3><p class="sub">Съедь как можно дальше от потока на ровное место, включи аварийную сигнализацию и оцени обстановку. Не меняй колесо рядом с движущимся транспортом или на неустойчивом грунте — вызови дорожную помощь.</p></article>
+            <article class="card"><h3>Дым, огонь или сильный запах топлива</h3><p class="sub">Остановись, заглуши двигатель, попроси людей отойти на безопасное расстояние и вызови экстренную помощь. Не открывай капот при видимом огне и не используй источники искр.</p></article>
+          </div>
+        </section>
+        <div class="row"><a class="btn btn-primary" href="mechanic-tools.html">Перейти к инструментам механика</a></div>
+      </div>
+    </main>
+  </div>
+  <script src="mechanics-nav.js"></script>
+</body>
+</html>

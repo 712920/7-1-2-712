@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Авточек — Для механиков</title>
+  <link rel="stylesheet" href="mechanics.css">
+</head>
+<body class="mechanics-site">
+  <button class="mechanics-menu-backdrop" type="button" aria-label="Закрыть меню" data-mechanics-menu-backdrop hidden></button>
+  <header class="mechanics-mobilebar">
+    <button class="btn btn-ghost mechanics-menu-toggle" type="button" aria-expanded="false" aria-controls="mechanicsSidebar" data-mechanics-menu-toggle>☰ Меню</button>
+    <a class="btn btn-ghost" href="Авточек — проверка авто по VIN.html">← Назад к проверке авто</a>
+  </header>
+  <div class="mechanics-layout">
+    <aside class="mechanics-sidebar" id="mechanicsSidebar" data-mechanics-sidebar>
+      <a class="mechanics-brand" href="mechanics.html">Авточек <span>Механики</span></a>
+      <a class="btn btn-secondary mechanics-back" href="Авточек — проверка авто по VIN.html">← Назад к проверке авто</a>
+      <nav class="mechanics-nav" aria-label="Раздел механиков">
+        <a href="mechanics.html">Механики</a>
+        <a href="mechanic-tools.html" aria-current="page">Для механиков</a>
+        <a href="young-mechanic.html">Молодой механик</a>
+      </nav>
+      <a class="mechanics-admin-link" href="admin-helper.html">Помощник для объявлений</a>
+    </aside>
+    <main class="mechanics-main">
+      <div class="mechanics-content mechanic-tools-content">
+        <div class="eyebrow">Инструменты мастерской</div>
+        <h1>Для механиков</h1>
+        <div class="row"><a class="btn btn-secondary" href="young-mechanic.html">Открыть обучение для молодого механика</a></div>
+        <p class="sub">Схемы и коды помогают ориентироваться, но не заменяют диагностику и руководство производителя.</p>
+        <p id="mechanicStatus" class="sub" role="status" aria-live="polite"></p>
+        <div class="card" style="margin-top:20px"><h3>Автомобиль</h3>
+          <div class="grid g3" style="margin-top:0">
+            <label class="field">Номер или VIN<input class="field" id="mechanic-id" autocomplete="off" placeholder="Например, 36181801"></label>
+            <label class="field">Марка<input class="field" id="mechanic-make" autocomplete="off"></label>
+            <label class="field">Модель<input class="field" id="mechanic-model" autocomplete="off"></label>
+            <label class="field">Год<input class="field" id="mechanic-year" inputmode="numeric"></label>
+            <label class="field">Двигатель / код двигателя<input class="field" id="mechanic-engine" autocomplete="off" placeholder="Например, 1.8 TSI / DLB"></label>
+            <label class="field">Топливо<input class="field" id="mechanic-fuel" autocomplete="off" placeholder="Бензин / дизель"></label>
+            <label class="field">Пробег, км<input class="field" id="mechanic-mileage" type="number" min="0" step="1"></label>
+          </div>
+          <p class="mechanic-note" style="margin-top:10px">После проверки авто поля заполняются данными реестра, если они доступны. Остальные можно внести вручную.</p>
+        </div>
+        <div class="mechanic-grid">
+          <div class="card"><h3>Признаки</h3><div id="mechanicSymptoms" class="chip-grid"></div>
+            <p class="mechanic-note" style="margin-top:12px">Красный — более вероятная связь, жёлтый — возможная. Это не диагноз.</p>
+            <div id="symptomSummary" class="sub" aria-live="polite"></div>
+            <div class="row" style="margin-top:12px"><button class="btn btn-success" id="makeRepairPlan" type="button">План ремонта</button></div>
+            <div id="repairPlanResult" class="sub" aria-live="polite"></div>
+          </div>
+          <div class="card"><h3>Декодер ошибок OBD2</h3>
+            <div class="row" style="margin-top:0"><label class="field" style="flex:1">Код ошибки<input class="field" id="obdCode" maxlength="5" placeholder="P0301"></label><button class="btn btn-primary" id="decodeObd" type="button">Расшифровать</button></div>
+            <div id="obdResult" class="sub" aria-live="polite">Введите код, например P0301.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Фото-подсказка (Gemini)</h3>
+          <p class="sub">Сфотографируйте индикатор, повреждение или шину. ИИ может ошибаться: результат — подсказка, а не диагноз.</p>
+          <label class="field" style="margin-top:12px">Фото с устройства
+            <input class="field" id="photoAnalysisFile" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+          </label>
+          <div id="photoAnalysisPreview" class="mechanic-photos" hidden></div>
+          <label class="chip-check" style="margin-top:12px"><input id="photoAnalysisConsent" type="checkbox" value="yes">
+            Я согласен отправить выбранное фото в Google Gemini API для анализа.
+          </label>
+          <p class="mechanic-note" style="margin-top:8px">Сайт не сохраняет снимок. Перед отправкой удалите из кадра лица, документы и номер автомобиля, если не хотите передавать эти данные Google.</p>
+          <div class="row"><button class="btn btn-primary" id="analyzePhoto" type="button" disabled>Проанализировать фото</button></div>
+          <p id="photoAnalysisStatus" class="sub" role="status" aria-live="polite"></p>
+          <div id="photoAnalysisResult" class="sub" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h3>Схема двигателя</h3>
+          <p class="mechanic-note">Схема обобщённая, не точный чертёж вашего мотора.</p>
+          <p id="engineSchemeLabel" class="sub"></p>
+          <div id="engineDiagram" class="engine-schematic-wrap" style="margin-top:12px"></div>
+          <div class="row" style="margin-top:12px"><span class="tag" style="background:#fee2e2;color:#b91c1c">Самые вероятные</span><span class="tag" style="background:var(--amberbg);color:var(--amber)">Возможные</span></div>
+          <div id="componentDetails" class="list-row engine-detail" style="margin-top:14px"><p class="sub">Выберите узел на схеме, чтобы увидеть его назначение, признаки неисправности и первые проверки.</p></div>
+          <div class="row-actions" style="margin-top:12px"><a id="exactDiagramImages" class="btn" target="_blank" rel="noopener">Найти точную схему — Google Images</a><a id="exactDiagramVideo" class="btn" target="_blank" rel="noopener">Найти разборку — YouTube</a></div>
+        </div>
+        <div class="card">
+          <h3>Что проверить / заменить по пробегу</h3>
+          <p id="maintenanceMileage" class="sub">Укажите пробег или выполните проверку автомобиля.</p>
+          <p class="mechanic-note">Показанный пробег сам по себе не подтверждает, что деталь пора менять: сравните его с последней записью обслуживания. Точные интервалы смотрите в руководстве вашей машины.</p>
+          <div id="maintenancePlan" class="grid" style="gap:10px"></div>
+        </div>
+        <div class="card">
+          <h3>Смета</h3>
+          <p class="mechanic-note">Смета рассчитывается локально в браузере. НДС указан по ставке 18%.</p>
+          <div id="estimateLines" class="mechanic-lines" style="margin-top:14px"></div>
+          <div class="row"><button class="btn btn-ghost" id="addEstimateLine" type="button">Добавить работу или запчасть</button></div>
+          <label class="field" style="max-width:260px;margin-top:16px">Скидка, %<input class="field" id="estimateDiscount" type="number" min="0" max="100" step="0.1" value="0"></label>
+          <div class="grid g2" style="margin-top:12px">
+            <div class="stat"><span>Сумма до скидки</span><b class="money" id="estimateSubtotal">0 ₪</b></div>
+            <div class="stat"><span>Скидка</span><b class="money" id="estimateDiscountValue">0 ₪</b></div>
+            <div class="stat"><span>НДС 18%</span><b class="money" id="estimateVat">0 ₪</b></div>
+            <div class="stat"><span>Итого</span><b class="money" id="estimateTotal">0 ₪</b></div>
+          </div>
+          <p id="estimateStatus" class="sub" aria-live="polite"></p>
+          <div class="row"><button class="btn btn-primary" id="printEstimate" type="button">Распечатать / PDF</button><button class="btn btn-secondary" id="clientReport" type="button">Отчёт клиенту</button></div>
+          <div style="margin-top:18px"><label class="field">Фотографии для отчёта (до 3; останутся только в этом браузере)<input class="field" id="clientPhotos" type="file" accept="image/*" multiple></label><div id="photoPreview" class="mechanic-photos"></div><p id="photoStatus" class="sub"></p></div>
+        </div>
+        <div class="card">
+          <h3>Мои работы по этой машине</h3>
+          <div class="mechanic-grid">
+            <label class="field">Дата<input class="field" id="workDate" type="date"></label>
+            <label class="field">Пробег, км<input class="field" id="workMileage" type="number" min="0" step="1"></label>
+            <label class="field">Что сделано<input class="field" id="workDescription" autocomplete="off"></label>
+            <label class="field">Цена, ₪<input class="field money" id="workPrice" type="number" min="0" step="0.01"></label>
+          </div>
+          <div class="row"><button class="btn btn-primary" id="addWork" type="button">Добавить запись</button><button class="btn btn-ghost" id="exportWorkLog" type="button">Экспорт JSON</button><label class="btn btn-ghost" for="importWorkLog">Импорт JSON</label><input class="field" id="importWorkLog" type="file" accept="application/json,.json" hidden></div>
+          <p id="workLogStatus" class="sub" aria-live="polite"></p><div id="workLog" style="margin-top:14px"></div>
+        </div>
+        <div id="printDocument" aria-hidden="true"></div>
+      </div>
+    </main>
+  </div>
+  <script src="data/symptoms.js"></script>
+  <script src="data/obd.js"></script>
+  <script src="mechanic.js"></script>
+  <script src="photo-helper.js"></script>
+  <script src="mechanics-nav.js"></script>
+</body>
+</html>

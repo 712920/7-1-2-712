@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Авточек — проверка авто по VIN</title>
+<style>
+:root{--bg:#edf0f5;--card:#fff;--soft:#f5f6fa;--ink:#0b1220;--mut:#4a5568;--line:#e3e7ee;--blue:#2f62f5;--bluebg:#e7edff;--green:#0a7a4f;--greenbg:#dff5ea;--amber:#b45309;--amberbg:#fdf3dc;--dark:#0b1220;--darkt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d121c;--card:#161d2b;--soft:#1d2636;--ink:#eef1f7;--mut:#a3adc2;--line:#27324a;--bluebg:#1c2a52;--green:#46d39a;--greenbg:#12372b;--amber:#f0a649;--amberbg:#3a2c12;--dark:#05080f}}
+:root{--btn-primary:var(--blue);--btn-primary-hover:var(--dark);--btn-success:var(--green);--btn-success-hover:var(--green);--btn-warning:var(--amber);--btn-warning-hover:var(--amber);--btn-danger:var(--amber);--btn-danger-hover:var(--amber);--btn-text-on-color:var(--darkt);--btn-neutral-bg:var(--soft);--btn-neutral-hover:var(--bluebg);--btn-neutral-text:var(--ink);--btn-border:var(--line);--btn-radius:12px;--btn-focus:var(--blue)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border:0;color:inherit}a{color:inherit}
+h1,h2,h3,p{margin:0}h1{font-size:40px;letter-spacing:-.03em;line-height:1.1}
+.page{display:none}.page.on{display:block}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);padding:26px 18px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;margin-bottom:34px;padding-left:8px;cursor:pointer}
+.logo i{width:38px;height:38px;border-radius:10px;background:var(--dark);display:grid;place-items:center;color:#4d7cff;font-style:normal;font-size:20px}
+.nav button{display:block;width:100%;text-align:left;background:none;padding:12px 16px;border-radius:12px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.nav a{display:block;width:100%;text-align:left;background:none;padding:12px 16px;border-radius:12px;color:var(--mut);font-weight:600;margin-bottom:6px;text-decoration:none}
+.nav button:hover{background:var(--soft)}.nav button.on{background:var(--bluebg);color:var(--blue)}
+.nav a:hover{background:var(--soft)}
+.free{background:var(--dark);color:#fff;border-radius:18px;padding:18px;margin-top:30px}.free b{display:block;margin-bottom:6px}.free span{color:#aab3c5;font-size:14px}
+.main{padding:32px 40px 40px;min-width:0}
+.eyebrow{color:var(--mut);font-weight:600;font-size:14px;margin-bottom:6px}
+.sub{color:var(--mut);margin-top:8px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
+.card h3{font-size:18px;margin-bottom:16px}
+.grid{display:grid;gap:20px;margin-top:20px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.btn{padding:14px 22px;border-radius:12px;font-weight:700;background:var(--blue);color:#fff}.btn.w{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.d{background:var(--dark);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.tag{padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700;background:var(--greenbg);color:var(--green)}.tag.a{background:var(--amberbg);color:var(--amber)}
+.tile{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:16px 18px;font-weight:600;text-align:left;width:100%}
+.tile em{font-style:normal;color:var(--green);font-size:13px;font-weight:700}
+.tile.go:hover{outline:2px solid var(--blue)}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;gap:4px}
+.seg{position:relative;background:#fff;--ind:#0b1220;--on:#fff;--off:#0b1220}.seg button{position:relative;z-index:1;background:none;padding:10px 20px;border-radius:10px;font-weight:700;color:var(--off);transition:color .3s}.seg button.on{color:var(--on)}.seg>i{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:10px;background:var(--ind);transition:transform .55s cubic-bezier(.34,1.5,.5,1),width .55s cubic-bezier(.34,1.5,.5,1)}.seg>i.mv{animation:liq .55s ease-out}@keyframes liq{0%,100%{scale:1 1}35%{scale:1.14 .8}70%{scale:.97 1.06}}@media(prefers-reduced-motion:reduce){.seg>i{transition:none}.seg>i.mv{animation:none}}
+.search{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 20px;flex:1;min-width:260px}
+.search input{flex:1;border:0;outline:0;background:none;font:15px ui-monospace,Menlo,monospace;color:var(--ink);min-width:0}
+.plate-country{flex:none;max-width:150px;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.field{display:grid;gap:6px;color:var(--mut);font-weight:600}.field input,.field textarea{width:100%}
+[hidden]{display:none!important}
+.top{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.dark{background:var(--dark);color:#fff;border-radius:24px;padding:32px}
+.score{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.ring{position:relative;width:170px;height:170px;flex:none}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;letter-spacing:-.03em}.ring small{position:absolute;left:0;right:0;bottom:42px;text-align:center;color:#aab3c5;font-size:14px}
+.bar{margin-bottom:18px}.bar div:first-child{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}.bar .t{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar .t i{display:block;height:100%;border-radius:9px}
+.tl{list-style:none;margin:0;padding:0 0 0 24px;position:relative}.tl:before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li{position:relative;margin-bottom:22px}.tl li:before{content:"";position:absolute;left:-24px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--c,#0b1220);border:2px solid var(--c,#0b1220)}.tl li.o:before{background:var(--card)}
+.tl b{display:block}.tl span{color:var(--mut)}
+.big{font-size:56px;font-weight:800;letter-spacing:-.03em;color:var(--amber);line-height:1}
+.meter{position:relative;height:12px;border-radius:9px;margin:26px 0 10px;background:linear-gradient(90deg,#a8e5cc 0 33%,var(--line) 33% 62%,#f9cd8a 62%)}.meter i{position:absolute;left:62%;top:-8px;width:6px;height:28px;border-radius:4px;background:var(--ink)}
+.lab{display:flex;justify-content:space-between;color:var(--mut);font-weight:600;font-size:14px}
+.stat{background:var(--soft);border-radius:16px;padding:16px 18px}.stat b{display:block;font-size:24px;letter-spacing:-.02em}.stat span{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mut);font-size:14px;padding:0 0 12px;border-bottom:1px solid var(--line)}td{padding:16px 0;border-bottom:1px solid var(--line);font-weight:600}tr:last-child td{border:0}
+.g{color:var(--green)}.a{color:var(--amber)}
+.chart{width:100%;overflow-x:auto}.chart svg{width:100%;min-width:480px;height:auto;display:block}
+.note{background:var(--amberbg);border:1px solid var(--line);border-radius:24px;padding:28px}.note ul{margin:0;padding-left:20px;line-height:1.9}
+.test-alert{margin-top:14px;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--amberbg);color:var(--amber);font-weight:700}.test-alert.expired{background:#fce8e6;border-color:#f2b8b5;color:#b42318}
+@media(prefers-color-scheme:dark){.test-alert.expired{background:#3a1e22;border-color:#603038;color:#ff9b9b}}
+.dark ul{margin:14px 0 0;padding-left:20px;line-height:2}
+/* home */
+.hero{background:var(--blue);color:#fff;padding:22px 24px 120px}.wrap{max-width:1160px;margin:0 auto}
+.hnav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.hnav .logo{margin:0;padding:0;color:#fff}.hnav .logo i{background:#fff;color:var(--blue);width:34px;height:34px}
+.hnav nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px;font-weight:600;font-size:14px}.hnav nav a{text-decoration:none;cursor:pointer}
+.hero .c{text-align:center;margin-top:50px}.hero h1{font-size:clamp(34px,6vw,64px);max-width:900px;margin:18px auto}.pill{display:inline-block;background:#5f86f8;padding:7px 16px;border-radius:99px;font-weight:700;font-size:13px}
+.hero .seg{border:0;margin-top:30px}.hero .seg>i{background:#0b1220}.hero .seg button.on{color:#fff}.hero .seg button:not(.on){color:#0b1220}
+.hero .search{max-width:700px;margin:14px auto 0;background:#fff;color:var(--ink);padding:10px 10px 10px 24px}.hero .search input{color:#0b1220}
+.ex{margin-top:14px;font-weight:600;font-size:14px}
+.demo{position:relative;z-index:2;margin-top:-90px;padding:0 24px}.demo .card{padding:0;overflow:hidden;box-shadow:0 20px 50px rgba(20,30,70,.15)}.demo .bar0{background:var(--soft);padding:14px 22px;font-size:14px;font-weight:600;color:var(--mut)}
+.demo .in{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding:22px;cursor:pointer}
+.sec{padding:80px 24px 0}.sec h2{font-size:40px;letter-spacing:-.03em}
+.how{background:var(--dark);color:#fff;margin-top:80px;padding:70px 24px}.how .n{font-size:52px;font-weight:800;color:var(--blue);letter-spacing:-.03em}.how h3{margin:8px 0}.how p{color:#aab3c5}
+.faq div{border-top:1px solid var(--line);padding:20px 0}.faq p{color:var(--mut);margin-top:6px}
+.cta{background:var(--blue);color:#fff;margin-top:80px;padding:60px 24px 30px}.cta .row{justify-content:space-between;margin:0 0 30px}.cta h2{font-size:38px;letter-spacing:-.03em}.cta .btn{background:#fff;color:var(--ink)}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #5f86f8;padding-top:20px;font-size:14px;font-weight:600}.foot a{cursor:pointer;margin-left:18px}
+.legal{color:var(--mut);font-size:14px;margin-top:28px}
+.page.on{animation:pg .55s cubic-bezier(.2,.8,.2,1)}@keyframes pg{from{opacity:0;transform:translateY(12px)}}
+.pre{opacity:0}.pre.rv{opacity:1;animation:rv .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d,0s)}@keyframes rv{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.card,.tile,.btn,.nav button,.stat{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .25s,color .25s}
+[data-go].card:hover,button.card:hover{transform:translateY(-5px);box-shadow:0 16px 36px rgba(20,30,70,.16)}
+.stat:hover{transform:translateY(-3px)}.tile.go:hover{transform:translateX(5px)}.tile.go:hover em{letter-spacing:.04em}.nav button:hover{transform:translateX(4px)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(47,98,245,.35)}.btn:active,.tile:active,.seg button:active{transform:scale(.95)}
+.hero{position:relative;z-index:0;overflow:hidden}.hero .wrap{position:relative;z-index:1}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:radial-gradient(#6f93ff,transparent 65%);animation:float 9s ease-in-out infinite alternate}
+.hero:before{width:560px;height:560px;top:-220px;right:-140px}.hero:after{width:420px;height:420px;bottom:-180px;left:-120px;animation-duration:12s;animation-delay:-4s}
+@keyframes float{to{transform:translate(-90px,70px) scale(1.18)}}
+.hero .c>*{animation:rv .85s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--k,0)*.11s + .1s)}
+.hnav{animation:rv .7s cubic-bezier(.2,.8,.2,1) backwards}
+.page.on circle[stroke-dasharray]{animation:arc 1.5s cubic-bezier(.2,.8,.2,1) .25s backwards}@keyframes arc{from{stroke-dasharray:0 465}}
+.bar .t i{transform-origin:left;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) .35s backwards}@keyframes grow{from{transform:scaleX(0)}}
+.chart polyline{stroke-dasharray:1;animation:draw 1.7s cubic-bezier(.4,.1,.2,1) .25s backwards}@keyframes draw{from{stroke-dashoffset:1}}
+.chart polygon{animation:fd 1s ease 1.1s backwards}@keyframes fd{from{opacity:0}}
+.chart circle{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.34,1.8,.5,1) backwards;animation-delay:calc(.3s + var(--i,0)*.22s)}@keyframes pop{from{scale:0}}
+.meter i{animation:mk 1.3s cubic-bezier(.34,1.4,.5,1) .4s backwards}@keyframes mk{from{left:0}}
+.tl li{animation:rv .55s cubic-bezier(.2,.8,.2,1) backwards}.tl li:nth-child(1){animation-delay:.3s}.tl li:nth-child(2){animation-delay:.42s}.tl li:nth-child(3){animation-delay:.54s}.tl li:nth-child(4){animation-delay:.66s}.tl li:nth-child(5){animation-delay:.78s}
+tbody tr,.card table tr+tr{animation:rv .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.3s + var(--r,0)*.08s)}
+.tag{animation:tg .6s cubic-bezier(.34,1.6,.5,1) .5s backwards}@keyframes tg{from{opacity:0;scale:.6}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.pre{opacity:1}}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr);min-width:0}
+ .side{position:sticky;top:0;z-index:20;width:100%;min-width:0;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(11,18,32,.08)}
+ .nav{display:flex;width:100%;max-width:100%;min-width:0;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{white-space:nowrap;flex:none;width:auto;min-height:44px;margin:0;padding:10px 14px}
+ .nav a{white-space:nowrap;flex:none;width:auto;min-height:44px;margin:0;padding:10px 14px}
+ .free,.logo{display:none}
+ .main{width:100%;min-width:0;padding:20px 16px}
+ .g2,.g3,.demo .in{grid-template-columns:minmax(0,1fr)}
+ h1{font-size:32px}
+ .hnav nav{display:flex;flex:0 0 100%;order:3;min-width:0;gap:8px;justify-content:center}
+ .hnav nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.12)}
+ .grid>*{min-width:0}
+}
+@media(max-width:600px){
+ .hero{padding:18px 16px 112px}
+ .hero .c{margin-top:32px}
+ .hero h1{font-size:clamp(30px,8vw,36px)}
+ .sec{padding:56px 16px 0}
+ .sec h2,.how h2{font-size:30px!important}
+ .card,.note{padding:18px;border-radius:18px}
+ .dark{padding:22px}
+ .demo{padding:0 16px}
+ .demo .in{padding:18px}
+ .row{gap:10px}
+ .row>.btn{flex:1 1 100%;text-align:center}
+ .search{min-width:0}
+ .engine-schematic-wrap{max-width:100%;min-width:0}
+}
+.location-header-button{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700}
+.location-dialog{width:min(520px,calc(100vw - 24px));max-width:520px;padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.location-dialog::backdrop{background:rgba(5,8,15,.62)}
+.location-dialog h2{margin-bottom:8px}
+.location-dialog-fields{display:grid;gap:14px;margin-top:18px}
+.location-dialog .field{display:block;width:100%;min-height:44px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:inherit}
+.location-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:18px}
+.location-dialog-actions button{min-height:44px}
+.location-help{font-size:14px;color:var(--mut);margin-top:8px}
+:root{
+ --btn-primary:#2F62F5;
+ --btn-primary-hover:#244fda;
+ --btn-success:#25D366;
+ --btn-success-hover:#20bd5a;
+ --btn-warning:#FFCC00;
+ --btn-warning-hover:#e8bc00;
+ --btn-focus:#2F62F5;
+ --btn-dark:#0B1220;
+ --btn-surface:#1e293b;
+ --btn-outline:#475569;
+}
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:52px;padding:12px 20px;border:1px solid transparent;
+ border-radius:12px;font-weight:800;line-height:1.2;text-align:center;
+ text-decoration:none;user-select:none;
+ transition:transform .16s ease,background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,.2)}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn:focus-visible,
+.location-header-button:focus-visible,.seg button:focus-visible,
+.field:focus-visible{
+ outline:3px solid var(--btn-focus);outline-offset:3px
+}
+.btn,.btn-primary{
+ background:var(--btn-primary);border-color:var(--btn-primary);color:#fff
+}
+.btn:hover,.btn-primary:hover{background:var(--btn-primary-hover);border-color:var(--btn-primary-hover)}
+.btn.d{background:var(--btn-dark);border-color:var(--btn-dark);color:#fff}
+.btn.d:hover{background:#172338;border-color:#172338}
+.btn.w{background:#fff;border-color:#fff;color:var(--btn-dark)}
+.btn.w:hover{background:#e8edf5;border-color:#e8edf5}
+.btn-success{background:var(--btn-success);border-color:var(--btn-success);color:#062713}
+.btn-success:hover{background:var(--btn-success-hover);border-color:var(--btn-success-hover)}
+.btn-warning{background:var(--btn-warning);border-color:var(--btn-warning);color:var(--btn-dark)}
+.btn-warning:hover{background:var(--btn-warning-hover);border-color:var(--btn-warning-hover)}
+.btn-secondary,
+.btn-ghost{
+ background:var(--btn-dark);border-color:var(--btn-outline);color:#f8fafc
+}
+.btn-secondary:hover,
+.btn-ghost:hover{background:var(--btn-surface);border-color:#94a3b8}
+.btn-sm{min-height:52px;padding:10px 14px}
+.btn-icon{width:52px;min-width:52px;min-height:52px;padding:0}
+.btn:disabled,
+.btn[aria-disabled="true"]{
+ background:#334155;border-color:#334155;color:#cbd5e1;box-shadow:none;transform:none
+}
+a.btn[href^="tel:"]{
+ background:#fff;border-color:#fff;color:var(--btn-dark)
+}
+a.btn[href^="tel:"]:hover{background:#e8edf5;border-color:#e8edf5}
+a.btn[href*="wa.me"]{
+ background:var(--btn-success);border-color:var(--btn-success);color:#062713
+}
+a.btn[href*="wa.me"]:hover{
+ background:var(--btn-success-hover);border-color:var(--btn-success-hover)
+}
+.location-header-button{
+ min-height:52px;padding:10px 16px;border:1px solid var(--btn-outline);
+ border-radius:12px;background:var(--btn-dark);color:#fff;font-weight:800;
+ transition:transform .16s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease
+}
+.location-header-button:hover{transform:translateY(-2px);background:var(--btn-surface);box-shadow:0 8px 18px rgba(11,18,32,.2)}
+.location-header-button:active{transform:translateY(1px)}
+.seg{border-radius:12px}
+.seg button{min-height:36px;border-radius:9px}
+.seg button:hover{background:rgba(47,98,245,.1)}
+.hero .c:has(.seg [data-m="plate"].on) .search,
+#p-report .top:has(.seg [data-m="plate"].on) .search{
+ padding:12px;border:0;border-radius:12px;background:var(--btn-primary);color:#fff
+}
+.hero .c:has(.seg [data-m="plate"].on) .search input,
+#p-report .top:has(.seg [data-m="plate"].on) .search input{
+ min-height:52px;padding:8px;border:2px solid var(--btn-dark);border-radius:10px;
+ background:var(--btn-warning);color:var(--btn-dark);font:800 clamp(18px,4.7vw,22px)/1.2 ui-monospace,Menlo,Consolas,monospace;
+ text-align:center
+}
+.hero .c:has(.seg [data-m="plate"].on) .plate-country,
+#p-report .top:has(.seg [data-m="plate"].on) .plate-country{
+ width:54px;min-width:54px;max-width:54px;min-height:52px;padding:6px 4px;
+ border:1px solid var(--btn-dark);border-radius:10px;
+ background:var(--btn-dark);color:#fff;font-size:12px;font-weight:800
+}
+.hero .c:has(.seg [data-m="plate"].on) .search [data-check],
+#p-report .top:has(.seg [data-m="plate"].on) .search [data-check]{
+ width:96px;min-width:96px;padding:10px 6px;font-size:14px;
+ background:var(--btn-dark);border-color:var(--btn-dark);color:#fff
+}
+.hero .c:has(.seg [data-m="plate"].on) .search [data-check]:hover,
+#p-report .top:has(.seg [data-m="plate"].on) .search [data-check]:hover{
+ background:#172338;border-color:#172338
+}
+#locationDialog select.field,
+#locationDialog input.field{
+ min-height:52px;padding:12px 14px;border:1px solid var(--btn-outline);
+ border-radius:12px;background:var(--btn-surface);color:#f8fafc;
+ font-weight:700;color-scheme:dark
+}
+#locationDialog select option,#israelCities option{
+ background:var(--btn-surface);color:#f8fafc
+}
+#locationDialog select option:checked{
+ background:var(--btn-primary);color:#fff
+}
+#locationDialog select.field:hover,
+#locationDialog input.field:hover{
+ border-color:var(--btn-primary)
+}
+.location-dialog{border-color:var(--btn-outline);border-radius:12px}
+.location-dialog-actions button{min-height:52px}
+@media(max-width:600px){
+ .row>.btn,.row-actions>.btn{flex:1 1 100%;width:100%}
+ .location-dialog-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .location-dialog-actions>.btn{width:100%}
+ .hero .c:has(.seg [data-m="plate"].on) .search,
+ #p-report .top:has(.seg [data-m="plate"].on) .search{gap:8px}
+}
+</style></head><body>
+
+<section class="page" id="p-home">
+<div class="hero"><div class="wrap">
+ <div class="hnav"><div class="logo" data-go="home"><i>✓</i>Авточек</div>
+  <nav aria-label="Главная навигация"><a data-go="all">Что проверяем</a><a data-go="home">Как это работает</a><a data-go="report">Пример отчёта</a><a data-go="home">Вопросы</a><a href="mechanics.html">Механики</a></nav>
+  <button id="visitorLocationButton" class="location-header-button" type="button">Место: Израиль · выбрать</button>
+  <button class="btn w" data-go="report">Смотреть пример</button></div>
+ <div class="c"><span class="pill">Бесплатно · без регистрации</span>
+  <h1>Проверьте доступные данные по VIN или номеру</h1>
+  <p>Поддерживаются разные марки и модели. По израильским VIN и госномерам ищем доступные записи Минтранса; полный охват истории не гарантирован.</p>
+  <div class="seg" data-seg="home"><button data-m="vin">По VIN</button><button data-m="plate" class="on">По госномеру</button></div>
+  <div class="search"><select id="homePlateCountry" class="plate-country" aria-label="Страна госномера: IL — Израиль, RU — Россия, UA — Украина" title="IL — Израиль, RU — Россия, UA — Украина"><option value="IL">IL</option><option value="RU">RU</option><option value="UA">UA</option></select><input id="hin" inputmode="numeric" placeholder="Введите госномер"><button class="btn d" data-check="home">Проверить</button></div>
+  <div class="ex" id="hex">Например: 12-345-67 или 123-45-678</div></div>
+</div></div>
+<div class="demo"><div class="wrap"><div class="card"><div class="bar0">ОТЧЁТ ПО РЕАЛЬНОЙ МАШИНЕ</div>
+ <div class="in" data-go="report"><div><h2>Покажем найденные данные</h2><p class="sub">Введите VIN или израильский госномер. Для любой марки автоматически ищем доступные показания последнего техосмотра и опубликованные записи владения; данные могут отсутствовать.</p></div><button class="btn">Открыть отчёт</button></div></div></div></div>
+<div class="sec"><div class="wrap"><h2>Что мы проверяем</h2><p class="sub">Шесть главных вопросов покупателя — с понятными ответами.</p>
+ <div class="grid g3" id="six"></div></div></div>
+<div class="how"><div class="wrap"><h2 style="font-size:40px;letter-spacing:-.03em;margin-bottom:30px">Как это работает</h2><div class="grid g3" style="margin:0">
+ <div><div class="n">01</div><h3>Введите VIN или номер</h3><p>Он есть в объявлении, в СТС и на кузове.</p></div>
+ <div><div class="n">02</div><h3>Получите отчёт</h3><p>Результат за минуту — без регистрации и оплаты.</p></div>
+ <div><div class="n">03</div><h3>Сохраните PDF</h3><p>Покажите отчёт продавцу, мастеру или друзьям.</p></div></div></div></div>
+<div class="sec"><div class="wrap faq"><h2>Частые вопросы</h2><div class="grid g2" style="gap:0 40px;margin-top:30px">
+ <div><b>Это правда бесплатно?</b><p>Запросы к открытым реестрам бесплатны, но не все сведения доступны по каждому авто или разделу.</p></div>
+ <div><b>Откуда данные?</b><p>Из открытых наборов Минтранса Израиля и декодера VIN/отзывов NHTSA. Некоторые истории доступны только частично.</p></div>
+ <div><b>Что, если данных нет?</b><p>Мы честно покажем это в отчёте, а не будем гадать.</p></div>
+ <div><b>Можно проверить любую марку?</b><p>Да, поиск не ограничен Cadillac или другой маркой. История пробега и владения появится только если Минтранс опубликовал запись для этого израильского авто.</p></div></div></div></div>
+<div class="cta"><div class="wrap"><div class="row"><h2>Проверьте авто до осмотра</h2><button class="btn" data-go="report">Ввести VIN</button></div>
+ <div class="foot"><span>© 2026 Авточек — бесплатный справочный сервис</span><span><a data-go="report">Отчёт</a><a data-go="mileage">Пробег</a><a data-go="owners">История владения</a><a data-go="price">Цена</a><a data-go="all">Все разделы</a></span></div></div></div>
+</section>
+
+<div class="app" id="shell" style="display:none">
+<aside class="side"><div class="logo" data-go="home"><i>✓</i>Авточек</div><button id="visitorLocationButtonSide" class="location-header-button" type="button">Место: Израиль · выбрать</button>
+ <div class="nav" id="nav"></div>
+ <div class="free"><b>Публичные данные</b><span>Доступность зависит от того, что публикуют реестры.</span></div></aside>
+<main class="main">
+
+<section class="page" id="p-report">
+ <div class="top"><div class="seg" data-seg="rep"><button class="on" data-m="vin">По VIN</button><button data-m="plate">По госномеру</button></div>
+  <div class="search">🔍<select id="reportPlateCountry" class="plate-country" aria-label="Страна госномера: IL — Израиль, RU — Россия, UA — Украина" title="IL — Израиль, RU — Россия, UA — Украина" hidden><option value="IL">IL</option><option value="RU">RU</option><option value="UA">UA</option></select><input id="rin" placeholder="Введите VIN (17 символов)"><button class="btn" data-check="report">Проверить</button></div><span class="tag" id="reportSourceTag">Открытые источники</span></div>
+ <div id="liveReport" class="card" style="margin-top:20px" aria-live="polite" hidden>
+  <div class="eyebrow" id="lookupStatus">Запрос к открытым источникам</div><h2 id="liveTitle" style="font-size:28px">Результат проверки</h2><p id="liveSummary" class="sub"></p>
+  <div class="row"><button id="callMechanicBeforePurchase" class="btn btn-primary" type="button" hidden>Позвать механика на осмотр</button></div>
+  <div class="card" style="margin-top:20px"><h3>Пробег и записи в истории владения</h3><p id="autoHistoryStatus" class="sub" aria-live="polite">Здесь появятся данные Минтранса после проверки номера или VIN.</p><div id="testExpiryAlert" class="test-alert" role="status" aria-live="polite" hidden></div>
+   <div class="grid g2"><div class="stat"><span>Показание на последнем тесте</span><b id="mileageValue" style="font-size:18px">Пока нет данных</b><p id="mileageDateDetail" class="sub"></p></div><div class="card"><h3>Записи в истории владения</h3><ol id="ownersTimelineReport" class="tl"><li><span class="tag a">Данные недоступны</span></li></ol></div></div>
+   <p class="legal" id="historyDisclaimer">Пробег — одно показание из открытой записи последнего теста. Хронология содержит только опубликованные даты и типы владения; личные данные и сведения, которых нет в ответе, не показываются. История Минтранса относится к частным авто и может не включать машины, у которых раньше менялся госномер. Если привод указан как 2WD, открытые данные не уточняют, передний он или задний.</p>
+  </div>
+  <div id="liveFacts" class="grid g3"></div>
+  <div class="grid g2"><div class="card"><h3>Отзывные кампании</h3><div id="liveRecalls"></div></div>
+   <div class="note"><h3>Ограничения данных</h3><p>Полная история одометра, личные данные, залоги, аресты, ДТП и страховые выплаты в этих источниках не раскрываются. Показываем только опубликованный пробег последнего теста и поля истории владения. Отсутствие записи не подтверждает отсутствие проблемы.</p></div></div>
+  <p id="liveSources" class="legal"></p>
+ </div>
+ <div id="sampleReport"><div class="card"><h2>Проверка автомобиля</h2><p class="sub">Введите VIN или израильский номер выше. В отчёте будут характеристики найденного автомобиля и только доступные для него сведения.</p><div class="row"><button class="btn w" id="share">Поделиться</button><button class="btn d" onclick="print()">Скачать PDF</button></div></div></div>
+</section>
+
+<section class="page" id="p-mileage">
+ <div class="eyebrow">Раздел отчёта</div><h1>Пробег автомобиля</h1><div class="mono" id="mileageVehicle" style="margin-top:6px">Сначала выполните проверку автомобиля.</div>
+ <div class="card" style="margin-top:20px"><h3>Показание на последнем тесте</h3><div id="mileageDetail" class="big" style="font-size:36px">Пока нет данных</div><p id="mileagePageDateDetail" class="sub">Проверьте автомобиль по VIN или израильскому номеру.</p></div>
+</section>
+
+<section class="page" id="p-owners">
+ <div class="eyebrow">Раздел отчёта</div><h1>Записи в истории владения</h1><div class="mono" id="ownersVehicle" style="margin-top:6px">Сначала выполните проверку автомобиля.</div>
+ <div class="card" style="margin-top:20px"><h3>Хронология по дате и типу владения</h3><ol id="ownersTimeline" class="tl"><li><span class="tag a">Данные недоступны</span></li></ol></div>
+</section>
+
+<section class="page" id="p-price">
+ <div class="eyebrow">Раздел отчёта</div><h1>Цена на рынке</h1><div class="mono" id="priceVehicle" style="margin-top:6px">Сначала выполните проверку автомобиля.</div>
+ <div class="card" style="margin-top:20px"><h3>Ручное сравнение с объявлениями</h3><p class="sub">Соберите 5–10 сопоставимых объявлений вручную. Не вставляйте ссылки или данные, если правила площадки запрещают их повторное использование.</p>
+  <div class="grid g2"><label class="field">Цена проверяемого авто (₪)<input id="askingPrice" type="number" min="1" step="1" inputmode="numeric"></label>
+   <label class="field">Цены 5–10 похожих авто (₪), по одной на строку<textarea id="marketPrices" rows="5" placeholder="85000&#10;92000&#10;..."></textarea></label></div>
+  <div class="row"><button class="btn" id="calcMarket" type="button">Рассчитать медиану</button><span id="marketResult" class="sub" aria-live="polite"></span></div></div>
+<div class="card" style="margin-top:20px"><h3>Проверка текста объявления</h3>
+ <p class="sub">Отметим отдельные фразы для дополнительной проверки и сравним цену с вашей медианой. Совпадения не доказывают обман.</p>
+ <label class="field" style="margin-top:14px">Текст объявления
+  <textarea id="adListingText" rows="8" maxlength="12000" placeholder="Вставьте текст объявления без ссылок и личных данных"></textarea>
+ </label>
+ <div class="row"><button class="btn" id="analyzeListing" type="button">Проверить текст</button></div>
+ <div id="adCheckResult" class="sub" aria-live="polite"></div>
+ <p class="mechanic-note" style="margin-top:12px">Текст обрабатывается только в этом браузере и не отправляется на сервер. Проверка не гарантирует безопасность сделки.</p>
+</div>
+</section>
+
+<section class="page" id="p-all">
+ <div class="eyebrow">Каталог проверок</div><h1>Все 24 раздела</h1><p class="sub">Не все сведения публикуются в открытых источниках; отсутствие данных не подтверждает отсутствие проблемы.</p>
+ <div class="row"><button class="btn" onclick="print()">Скачать отчёт в PDF</button><button class="btn w" data-go="report">Вернуться к отчёту</button></div>
+ <div id="allsec"></div>
+</section>
+
+<p class="legal">Авточек — справочный прототип. Показываем полученные данные; некоторые расчёты требуют ручного ввода. Источники и ограничения указаны в отчёте. · © 2026</p>
+</main></div>
+
+<dialog id="locationDialog" class="location-dialog" aria-labelledby="locationDialogTitle">
+ <h2 id="locationDialogTitle">Откуда вы?</h2>
+ <p class="sub">Выбор сохранится только в этом браузере и поможет сначала показать механиков рядом.</p>
+ <div class="location-dialog-fields">
+  <label>Страна
+   <select id="visitorCountry" class="field"></select>
+  </label>
+  <label id="otherCountryField" hidden>Другая страна
+   <input id="visitorOtherCountry" class="field" maxlength="80" autocomplete="country-name" placeholder="Введите страну">
+  </label>
+  <label>Город
+   <input id="visitorCity" class="field" list="israelCities" maxlength="100" autocomplete="address-level2" placeholder="Начните вводить город">
+   <datalist id="israelCities"></datalist>
+  </label>
+ </div>
+ <p class="location-help">Город не отправляется на сервер. Геолокация браузера не используется.</p>
+ <div class="location-dialog-actions"><button id="skipLocation" class="btn w" type="button">Пропустить</button><button id="saveLocation" class="btn" type="button">Сохранить</button></div>
+</dialog>
+<script>
+var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+var NAV=[["home","Главная"],["report","Отчёт по авто"],["mileage","Пробег"],["owners","Записи владения"],["price","Цена на рынке"],["all","Все разделы"]];
+var SEC=[["Документы и право",["Регистрация","Записи в истории владения","Залог","Арест и запреты","Лицензия","Импорт и растаможка"]],["История использования",["История пробега","Техосмотры","Сервисная книжка","Страховки","Такси и каршеринг","Коммерческое использование"]],["Состояние и безопасность",["ДТП и повреждения","Страховые выплаты","Отзывные кампании","Угон и розыск","Затопление и пожар","Замена деталей"]],["Рынок и цена",["История объявлений","Динамика цены","Авто на фоне рынка","История продаж","Стоимость владения","Похожие автомобили"]]];
+var LINK={"История пробега":"mileage","Записи в истории владения":"owners","Авто на фоне рынка":"price","Похожие автомобили":"price","Динамика цены":"price"};
+var SIX=[["Пробег","Ищем показание на последнем тесте.","mileage"],["Записи истории владения","Показываем доступные даты и типы из реестра.","owners"],["Ограничения","Публичный источник залогов и арестов не подтверждён.","all"],["ДТП и повреждения","История ДТП и страховых выплат не найдена в открытых данных.","all"],["Цена на рынке","Добавьте вручную 5–10 сопоставимых цен, чтобы посчитать медиану.","price"],["Ещё 18 разделов","Состав зависит от доступных государственных наборов данных.","all"]];
+function h(a){return a.join("")}
+var VEHICLE_RESOURCE="053cea08-09bc-40ec-8f7a-156f0677aff3";
+var VEHICLE_RESOURCES=["053cea08-09bc-40ec-8f7a-156f0677aff3","cd3acc5c-03c3-4c89-9c54-d40f93c0d790","cf29862d-ca25-4691-84f6-1be60dcb4a1e","bf9df4e2-d90d-4c0a-a400-19e15af8e95f","03adc637-b6fe-402b-9937-7c3d3afc9140","f6efe89a-fb3d-43a4-bb61-9bf12a9b9099","6f6acd03-f351-4a8f-8ecf-df792f4f573a","851ecab1-0622-4dbe-a6c7-f950cf82abf9"];
+var MILEAGE_RESOURCE="56063a99-8a3e-4ff4-912e-5966c0279bad";
+var OWNER_HISTORY_RESOURCE="bb2355dc-9ec7-4f06-9c3f-3344672171da";
+var MODEL_RESOURCE="142afde2-6228-49f9-8a29-9b6c3a0cbe40";
+var OPEN_RECALL_RESOURCE="36bf1404-0be4-49d2-82dc-2f1ead4a8b93";
+var RECALL_CATALOG_RESOURCE="2c33523f-87aa-44ec-a736-edbb0a82975e";
+var ADDITIONAL_VEHICLE_RESOURCE="0866573c-40cd-4ca8-91d2-9dd2d7a492e5";
+var PARKING_TAG_RESOURCE="c8b9f9c8-4612-4068-934f-d4acd2e3c06e";
+var SAFETY_DISCOUNT_RESOURCE="83bfb278-7be1-4dab-ae2d-40125a923da1";
+var lastCheckedPlateForMechanics="";
+var CKAN="https://data.gov.il/api/3/action/datastore_search";
+var VPIC="https://vpic.nhtsa.dot.gov/api/vehicles";
+var NHTSA_RECALLS="https://api.nhtsa.gov/recalls/recallsByVehicle";
+var FUEL_ECONOMY="https://www.fueleconomy.gov/ws/rest/vehicle";
+function jsonRequest(url){return fetch(url,{headers:{Accept:"application/json"}}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}
+function xmlRequest(url){return fetch(url,{headers:{Accept:"application/xml"}}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(text){var doc=new DOMParser().parseFromString(text,"application/xml");if(doc.querySelector("parsererror"))throw new Error("Некорректный XML");return doc})}
+function ckanSearch(resource,filters,limit){return jsonRequest(CKAN+"?resource_id="+encodeURIComponent(resource)+"&filters="+encodeURIComponent(JSON.stringify(filters))+"&limit="+limit).then(function(data){if(!data.success)throw new Error("CKAN request failed");return data.result})}
+function vinValid(vin){return/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)}
+function usable(value){return value!==null&&value!==undefined&&String(value).trim()!==""&&!/^(0|none|not applicable|null)$/i.test(String(value).trim())}
+function parseDateParts(value){var text=String(value||"").trim(),match=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(text),year,month,day;if(match){year=Number(match[1]);month=Number(match[2]);day=Number(match[3])}else{match=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(text);if(!match)return null;day=Number(match[1]);month=Number(match[2]);year=Number(match[3])}var timestamp=Date.UTC(year,month-1,day),date=new Date(timestamp);if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null;return{timestamp:timestamp,label:date.toLocaleDateString("ru-RU",{timeZone:"UTC"})}}
+function setTestExpiryWarning(value){var alert=$("#testExpiryAlert");alert.hidden=true;alert.classList.remove("expired");alert.textContent="";var expiry=parseDateParts(value);if(!expiry)return;var now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),days=Math.round((expiry.timestamp-today)/86400000);if(days<0){alert.textContent="Срок действия лицензии/техосмотра истёк "+Math.abs(days)+" дн. назад ("+expiry.label+").";alert.classList.add("expired");alert.hidden=false}else if(days===0){alert.textContent="Срок действия лицензии/техосмотра заканчивается сегодня ("+expiry.label+").";alert.hidden=false}else if(days<=30){alert.textContent="Скоро закончится срок лицензии/техосмотра: через "+days+" дн. ("+expiry.label+").";alert.hidden=false}}
+function driveTypeLabel(value){if(!usable(value))return"";var type=String(value).trim().toLowerCase();if(/all[-\s/]*wheel|four[-\s/]*wheel|\bawd\b|\b4\s*[x×]\s*4\b|כפול/.test(type))return"Полный (4WD/AWD)";if(/front[-\s/]*wheel|\bfwd\b|קדמי/.test(type))return"Передний (FWD)";if(/rear[-\s/]*wheel|\brwd\b|אחורי/.test(type))return"Задний (RWD)";if(/4\s*[x×]\s*2|2wd|two[-\s/]*wheel|2[-\s/]*wheel drive/.test(type))return"2WD — передняя или задняя ось не указана";return""}
+function exactDriveTypeLabel(value){var label=driveTypeLabel(value);return label&&label.indexOf("не указана")<0?label:""}
+function esc(value){return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function safeHttpUrl(value){if(!usable(value))return"";try{var url=new URL(String(value));return url.protocol==="http:"||url.protocol==="https:"?url.href:""}catch(error){return""}}
+function unavailableBadge(){return'<span class="tag a">Данные недоступны</span>'}
+function setUnavailable(selector){$(selector).innerHTML=unavailableBadge()}
+function fact(label,value){return'<div class="stat"><span>'+esc(label)+'</span><b style="font-size:18px">'+(usable(value)?esc(value):unavailableBadge())+'</b></div>'}
+function factRaw(label,value){var present=value!==null&&value!==undefined&&String(value).trim()!=="";return'<div class="stat"><span>'+esc(label)+'</span><b style="font-size:18px">'+(present?esc(value):unavailableBadge())+'</b></div>'}
+function optionalRecord(resource,filters){return ckanSearch(resource,filters,1).then(function(result){return{record:result.records&&result.records[0]||null,error:null}},function(error){return{record:null,error:error}})}
+function vehicleSupplementalData(plate){return Promise.all([optionalRecord(ADDITIONAL_VEHICLE_RESOURCE,{mispar_rechev:Number(plate)}),optionalRecord(PARKING_TAG_RESOURCE,{"MISPAR RECHEV":Number(plate)}),optionalRecord(SAFETY_DISCOUNT_RESOURCE,{mispar_rechev:Number(plate)})]).then(function(results){return{additional:results[0],parking:results[1],safety:results[2]}})}
+function supplementalFacts(data){
+ if(!data)return[];
+ var additional=data.additional,parking=data.parking,safety=data.safety;
+ function value(result,field){return result.error?"Ошибка запроса: "+result.error.message:result.record&&result.record[field]}
+ return[
+  factRaw("Код нагрузки передней шины",value(additional,"kod_omes_tzmig_kidmi")),
+  factRaw("Код нагрузки задней шины",value(additional,"kod_omes_tzmig_ahori")),
+  factRaw("Код скорости передней шины",value(additional,"kod_mehirut_tzmig_kidmi")),
+  factRaw("Код скорости задней шины",value(additional,"kod_mehirut_tzmig_ahori")),
+  factRaw("Фаркоп (поле grira_nm)",value(additional,"grira_nm")),
+  factRaw("Парковочный знак: тип",value(parking,"SUG TAV")),
+  factRaw("Парковочный знак: дата выдачи",value(parking,"TAARICH HAFAKAT TAG")),
+  factRaw("Запись о праве на скидку после установки систем безопасности",safety.error?"Ошибка запроса: "+safety.error.message:safety.record?(safety.record.updated_dt||"Запись найдена"):null)
+ ]
+}
+function recallCatalogDetails(items){var ids=Array.from(new Set(items.map(function(item){return item.RECALL_ID}).filter(function(id){return id!==null&&id!==undefined&&String(id).trim()!==""})));return Promise.all(ids.map(function(id){return optionalRecord(RECALL_CATALOG_RESOURCE,{RECALL_ID:id}).then(function(result){return{id:String(id),record:result.record,error:result.error}})}))}
+function ownershipDate(value){var text=String(value===null||value===undefined?"":value).trim();if(/^\d{6}$/.test(text))return text.slice(0,4)+"-"+text.slice(4);var parsed=parseDateParts(text);return parsed?parsed.label:""}
+function ownershipType(value){var labels={"חברה":"Компания","פרטי":"Частное владение","סוחר":"Дилер"};return labels[value]||value}
+function renderOwnershipTimelines(records,error){
+ var html;
+ if(error)html='<li><span>Не удалось загрузить записи: '+esc(error.message)+'</span></li>';
+ else if(!records||!records.length)html='<li>'+unavailableBadge()+'</li>';
+ else{
+  var sorted=records.map(function(record,index){var date=ownershipDate(record.baalut_dt);return{record:record,index:index,sortKey:/^\d{4}-\d{2}$/.test(date)?Number(date.replace("-","")):Infinity,date:date}}).sort(function(a,b){return a.sortKey-b.sortKey||a.index-b.index});
+  html=sorted.map(function(item){var date=item.date?esc(item.date):unavailableBadge(),type=usable(item.record.baalut)?esc(ownershipType(item.record.baalut)):unavailableBadge();return'<li><b>'+date+'</b><span>Тип владения: '+type+'</span></li>'}).join("");
+ }
+ ["#ownersTimelineReport","#ownersTimeline"].forEach(function(selector){var target=$(selector);if(target)target.innerHTML=html})
+}
+function renderMileageTestDate(value){var date=usable(value)?esc(value):unavailableBadge(),content="Дата теста: "+date;["#mileageDateDetail","#mileagePageDateDetail"].forEach(function(selector){var target=$(selector);if(target)target.innerHTML=content})}
+function decodeVin(vin){return jsonRequest(VPIC+"/DecodeVinValuesExtended/"+encodeURIComponent(vin)+"?format=json").then(function(data){var result=data.Results&&data.Results[0]||null;return result&&(usable(result.Make)||usable(result.Model)||usable(result.DriveType))?result:null})}
+function fuelEconomyDrive(vehicle,technical){
+ if(!vehicle||!usable(vehicle.Make)||!usable(vehicle.Model)||!usable(vehicle.ModelYear))return Promise.resolve("");
+ var engine=Number(vehicle.DisplacementL);
+ if(!Number.isFinite(engine)||engine<=0)engine=technical&&usable(technical.nefah_manoa)?Number(technical.nefah_manoa)/1000:NaN;
+ if(!Number.isFinite(engine)||engine<=0)return Promise.resolve("");
+ var params=new URLSearchParams({year:String(vehicle.ModelYear),make:String(vehicle.Make),model:String(vehicle.Model)});
+ return xmlRequest(FUEL_ECONOMY+"/menu/options?"+params.toString()).then(function(doc){
+  var ids=Array.prototype.map.call(doc.querySelectorAll("menuItem value"),function(node){return node.textContent.trim()}).filter(function(id){return /^\d+$/.test(id)});
+  if(!ids.length||ids.length>12)return"";
+  return Promise.all(ids.map(function(id){return xmlRequest(FUEL_ECONOMY+"/"+encodeURIComponent(id)).then(function(detail){return detail.querySelector("vehicle")})})).then(function(vehicles){
+   var matches=vehicles.filter(function(item){
+    if(!item)return false;
+    var displacement=Number(item.querySelector("displ")&&item.querySelector("displ").textContent);
+    return Math.abs(displacement-engine)<0.1;
+   }).map(function(item){return driveTypeLabel(item.querySelector("drive")&&item.querySelector("drive").textContent)});
+   if(!matches.length||matches.some(function(value){return !value||value!==matches[0]}))return"";
+   return matches[0].indexOf("не указана")>=0?"":matches[0];
+  });
+ });
+}
+function findVehicleByPlate(plate,index){if(index>=VEHICLE_RESOURCES.length)return Promise.resolve(null);var resource=VEHICLE_RESOURCES[index];return ckanSearch(resource,{mispar_rechev:Number(plate)},1).then(function(result){var record=result.records&&result.records[0];if(record){record._vehicleResourceId=resource;return record}return findVehicleByPlate(plate,index+1)})}
+function byPlate(plate){return findVehicleByPlate(plate,0)}
+function byVinRegistration(vin){return ckanSearch(VEHICLE_RESOURCE,{misgeret:vin},1).then(function(result){var record=result.records&&result.records[0];if(record)record._vehicleResourceId=VEHICLE_RESOURCE;return record||null})}
+function registrationChassis(registration){return registration&&(registration.misgeret||registration.mispar_shilda||registration.shilda)||""}
+function modelSpecifications(registration){var direct=registration&&["hanaa_nm","nefach_manoa","nefah_manoa","automatic_ind","merkav"].some(function(field){return usable(registration[field])})?registration:null;if(!registration||!usable(registration.tozeret_cd)||!usable(registration.degem_cd)||!usable(registration.shnat_yitzur))return Promise.resolve(direct);return ckanSearch(MODEL_RESOURCE,{tozeret_cd:registration.tozeret_cd,degem_cd:registration.degem_cd,shnat_yitzur:registration.shnat_yitzur},1).then(function(result){return result.records&&result.records[0]||direct})}
+function vehicleByVin(vin){function fromIsraeliRegistry(){return byVinRegistration(vin).then(function(registration){if(!registration)return null;return modelSpecifications(registration).then(function(technical){return{VIN:vin,Make:registration.tozeret_nm,Model:registration.kinuy_mishari||registration.degem_nm,ModelYear:registration.shnat_yitzur,DriveType:technical&&technical.hanaa_nm,_registryTechnical:technical,_israelRegistration:registration}},function(error){return{VIN:vin,Make:registration.tozeret_nm,Model:registration.kinuy_mishari||registration.degem_nm,ModelYear:registration.shnat_yitzur,_registryTechnicalError:error,_israelRegistration:registration}})})}return decodeVin(vin).then(function(vehicle){return vehicle||fromIsraeliRegistry()},function(error){return fromIsraeliRegistry().then(function(vehicle){if(vehicle)return vehicle;throw error})})}
+function plateVehicle(plate){return byPlate(plate).then(function(registration){if(!registration)return{registration:null,technical:null};var chassis=registrationChassis(registration),technicalPromise=modelSpecifications(registration).then(function(technical){return{technical:technical,error:null}},function(error){return{technical:null,error:error}}),drivePromise=vinValid(String(chassis))?decodeVin(chassis).then(function(vehicle){return{value:vehicle&&vehicle.DriveType,vehicle:vehicle,error:null}},function(error){return{value:null,vehicle:null,error:error}}):Promise.resolve({value:null,vehicle:null,error:null});return Promise.all([technicalPromise,drivePromise]).then(function(results){return{registration:registration,technical:results[0].technical,technicalError:results[0].error,driveType:results[1].value,vpicVehicle:results[1].vehicle,driveError:results[1].error}})})}
+function historySearch(resource,plate,limit){return ckanSearch(resource,{mispar_rechev:Number(plate)},limit).then(function(result){return{records:result.records||[],total:Number(result.total),totalEstimated:result.total_was_estimated===true,error:null}},function(error){return{records:[],total:NaN,totalEstimated:false,error:error}})}
+function vehicleHistory(plate){return Promise.all([historySearch(MILEAGE_RESOURCE,plate,1),historySearch(OWNER_HISTORY_RESOURCE,plate,1000)]).then(function(results){return{mileage:results[0],owners:results[1]}})}
+function nhtsaRecallList(vehicle){if(!usable(vehicle.Make)||!usable(vehicle.Model)||!usable(vehicle.ModelYear))return Promise.reject(new Error("NHTSA не вернул марку, модель или год для поиска отзывов"));var q=new URLSearchParams({make:vehicle.Make,model:vehicle.Model,modelYear:vehicle.ModelYear});return jsonRequest(NHTSA_RECALLS+"?"+q.toString()).then(function(data){return data.results||[]})}
+function renderFacts(fields){$("#liveFacts").innerHTML=fields.filter(Boolean).join("")||'<p class="sub">'+unavailableBadge()+'</p>'}
+function setVehicleContext(label,identifier){var text=label||"Автомобиль не выбран";if(identifier){var digits=String(identifier).replace(/\D/g,"");text+=" · "+(/^\d{7,8}$/.test(digits)&&window.formatIsraeliPlate?window.formatIsraeliPlate(digits):identifier)}["#mileageVehicle","#ownersVehicle","#priceVehicle"].forEach(function(selector){var element=$(selector);if(element)element.textContent=text})}
+function renderVehicleHistory(plate,testDate,expiryDate,history,registryError,mode){
+ setTestExpiryWarning(expiryDate);
+ setUnavailable("#mileageValue");setUnavailable("#mileageDetail");renderMileageTestDate(testDate);
+ renderOwnershipTimelines(null,null);
+ if(!plate){
+  $("#autoHistoryStatus").textContent=registryError?"Не удалось получить данные Минтранса: "+registryError.message:mode=="plate"?"Автомобиль по этому госномеру не найден в открытом реестре.":"В открытом реестре Израиля автомобиль по этому VIN не найден.";
+  return
+ }
+ var displayPlate=window.formatIsraeliPlate?window.formatIsraeliPlate(plate):plate;
+ $("#autoHistoryStatus").textContent="Данные проверены по израильскому госномеру "+displayPlate+".";
+ if(!history){$("#autoHistoryStatus").textContent="Не удалось загрузить историю автомобиля.";return}
+ var mileageResult=history.mileage,ownersResult=history.owners;
+ if(mileageResult.error){$("#mileageValue").textContent="Ошибка загрузки";$("#mileageDetail").textContent="Ошибка загрузки"}
+ else if(mileageResult.records.length){
+  var reading=mileageResult.records[0].kilometer_test_aharon,readingNumber=Number(reading);
+  if(reading!==null&&reading!==undefined&&String(reading).trim()!==""&&Number.isFinite(readingNumber)&&readingNumber>=0){
+   $("#mileageValue").textContent=readingNumber.toLocaleString("ru-RU")+" км";
+   $("#mileageDetail").textContent=readingNumber.toLocaleString("ru-RU")+" км";
+  }
+ }
+ renderOwnershipTimelines(ownersResult.records,ownersResult.error);
+ var errors=[];if(mileageResult.error)errors.push("показание пробега: "+mileageResult.error.message);if(ownersResult.error)errors.push("история владения: "+ownersResult.error.message);
+ if(errors.length)$("#autoHistoryStatus").textContent="Часть данных не загрузилась ("+errors.join("; ")+").";
+ else if(!mileageResult.records.length&&!ownersResult.records.length)$("#autoHistoryStatus").textContent="В открытых наборах Минтранса нет записей о пробеге или истории владения для этой машины.";
+ else if(!mileageResult.records.length||!ownersResult.records.length)$("#autoHistoryStatus").textContent="Получены доступные записи Минтранса. Часть данных для этой машины не опубликована.";
+}
+function renderRecallResults(items,kind,error,details){
+ if(error){$("#liveRecalls").textContent="Не удалось загрузить список отзывов: "+error.message;return}
+ if(!items.length){$("#liveRecalls").textContent=kind=="plate"?"В открытом наборе не найдено незавершённых отзывов для этого номера. Это не доказывает отсутствие проблемы.":"Для этой марки, модели и года в ответе NHTSA кампании не найдены.";return}
+ $("#liveRecalls").innerHTML=items.slice(0,8).map(function(item){
+  if(kind=="plate"){var detail=(details||[]).find(function(candidate){return candidate.id===String(item.RECALL_ID)}),catalog=detail&&detail.record,website=safeHttpUrl(catalog&&catalog.WEBSITE),extra=catalog?'<p class="sub">Способ устранения: '+esc(catalog.OFEN_TIKUN||"Данные недоступны")+'</p><small>Производитель: '+esc(catalog.TOZAR_TEUR||"Данные недоступны")+' · Сайт: '+(website?'<a href="'+esc(website)+'" target="_blank" rel="noopener">'+esc(website)+'</a>':"Данные недоступны")+'</small>':detail&&detail.error?'<small>Каталог кампаний недоступен: '+esc(detail.error.message)+'</small>':'<small>Дополнительные сведения кампании: Данные недоступны</small>';return'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>Кампания '+esc(item.RECALL_ID||"")+'</b><p class="sub">'+esc(item.TEUR_TAKALA||item.SUG_TAKALA||"Описание не указано")+'</p><small>'+esc(item.TAARICH_PTICHA||"")+'</small>'+extra+'</div>'}
+  return'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>'+esc(item.NHTSACampaignNumber||"Отзывная кампания")+' · '+esc(item.Component||"")+'</b><p class="sub">'+esc(item.Summary||"Описание не указано")+'</p><small>'+esc(item.ReportReceivedDate||"")+'</small></div>'
+ }).join("");
+}
+function renderExternalPlateSearch(country, value){
+ var plate=value.trim().replace(/\s+/g," ").toUpperCase(),countryName=country=="RU"?"Россия":"Украина";
+ if(!plate){$("#lookupStatus").textContent="Проверка не выполнена";$("#liveSummary").textContent="Введите госномер.";return}
+ $("#lookupStatus").textContent="Автоматическая проверка недоступна";
+ $("#reportSourceTag").textContent="Только ссылки на поиск";
+ $("#liveTitle").textContent="Поиск номера: "+countryName;
+ $("#liveSummary").textContent="Встроенный реестр этой страны не подключён. Авточек не подтверждает данные автомобиля: ниже только ссылки на внешние поисковые системы.";
+ $("#autoHistoryStatus").textContent="Авточек не запрашивал реестр и не получил данные о пробеге или владении.";
+ $("#historyDisclaimer").textContent="Авточек не выполнял проверку по государственным источникам для выбранной страны. Внешние поисковые системы могут показывать неполные или неверные сведения.";
+ setUnavailable("#mileageValue");setUnavailable("#mileageDetail");renderMileageTestDate(null);renderOwnershipTimelines(null,null);
+ setVehicleContext("Внешний поиск по номеру",plate);
+ $("#liveRecalls").textContent="Проверка отзывных кампаний для этой страны не подключена.";
+ $("#liveSources").textContent="Результаты откроются на внешних поисковых сайтах и не проверяются Авточеком.";
+ var card=document.createElement("div"),note=document.createElement("p"),actions=document.createElement("div");
+ card.className="card";note.className="sub";note.textContent="Поисковый запрос: "+plate+" · "+countryName+". Не вводите персональные данные владельца.";
+ actions.className="row";
+ [
+  {label:"Google",href:"https://www.google.com/search?q="+encodeURIComponent('"'+plate+'" госномер автомобиль '+countryName)},
+  {label:"Yandex",href:"https://yandex.com/search/?text="+encodeURIComponent('"'+plate+'" госномер автомобиль '+countryName)}
+ ].forEach(function(item){var link=document.createElement("a");link.className="btn";link.href=item.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.label;actions.appendChild(link)});
+ card.appendChild(note);card.appendChild(actions);$("#liveFacts").appendChild(card);
+}
+function runLookup(mode,value,plateCountry){
+ var live=$("#liveReport"),sample=$("#sampleReport");
+ live.hidden=false;sample.hidden=true;$("#lookupStatus").textContent="Запрашиваем открытые источники…";
+ $("#reportSourceTag").textContent="Открытые источники";
+ $("#historyDisclaimer").textContent="Пробег — одно показание из открытой записи последнего теста. Хронология содержит только опубликованные даты и типы владения; личные данные и сведения, которых нет в ответе, не показываются. История Минтранса относится к частным авто и может не включать машины, у которых раньше менялся госномер. Если привод указан как 2WD, открытые данные не уточняют, передний он или задний.";
+ $("#callMechanicBeforePurchase").hidden=true;
+ lastCheckedPlateForMechanics="";
+ setTestExpiryWarning(null);
+ $("#liveTitle").textContent="Результат проверки";$("#liveSummary").textContent="";$("#liveFacts").innerHTML="";$("#liveRecalls").textContent="";$("#liveSources").innerHTML="";
+ $("#autoHistoryStatus").textContent="Автоматически ищем показание пробега и записи в истории владения…";
+ $("#mileageValue").textContent="Загрузка…";$("#mileageDetail").textContent="Загрузка…";$("#mileageDateDetail").textContent="Загрузка даты теста…";$("#mileagePageDateDetail").textContent="Загрузка даты теста…";$("#ownersTimelineReport").innerHTML="<li>Загрузка…</li>";$("#ownersTimeline").innerHTML="<li>Загрузка…</li>";
+ setVehicleContext("Выполняется проверка");
+ var normalized=value.trim().toUpperCase();
+ if(mode=="plate"&&plateCountry&&plateCountry!="IL"){renderExternalPlateSearch(plateCountry,value);return}
+ if(mode=="vin"&&!vinValid(normalized)){ $("#lookupStatus").textContent="Проверка не выполнена";$("#liveSummary").textContent="Введите корректный VIN из 17 символов (без I, O и Q).";$("#autoHistoryStatus").textContent="Введите корректный VIN для поиска данных.";setUnavailable("#mileageValue");setUnavailable("#mileageDetail");renderMileageTestDate(null);renderOwnershipTimelines(null,null);return}
+ var plate=normalized.replace(/\D/g,"");
+ if(mode=="plate"&&(!/^[\d\s-]+$/.test(value.trim())||!/^\d{7,8}$/.test(plate))){ $("#lookupStatus").textContent="Проверка не выполнена";$("#liveSummary").textContent="Введите израильский номер из 7–8 цифр; дефисы можно не указывать.";$("#autoHistoryStatus").textContent="Введите корректный госномер для поиска данных.";setUnavailable("#mileageValue");setUnavailable("#mileageDetail");renderMileageTestDate(null);renderOwnershipTimelines(null,null);return}
+ var vehiclePromise=mode=="vin"?vehicleByVin(normalized):plateVehicle(plate);
+ vehiclePromise.then(function(vehicle){
+  if(!vehicle){$("#lookupStatus").textContent="Запись не найдена";$("#liveSummary").textContent=mode=="plate"?"В публичном реестре не найден этот регистрационный номер.":"Не найдены данные по VIN ни в декодере NHTSA, ни в реестре Израиля.";setVehicleContext("Автомобиль не найден");renderVehicleHistory(null,null,null,null,null,mode);renderFacts([]);$("#liveRecalls").textContent="Без найденной записи нельзя выполнить поиск отзывов.";return}
+  var record=mode=="plate"?vehicle.registration:vehicle;
+  var registryPromise;
+  if(mode=="plate")registryPromise=Promise.resolve({record:vehicle.registration,error:null,technical:vehicle.technical,technicalError:vehicle.technicalError});
+  else if(vehicle._israelRegistration)registryPromise=Promise.resolve({record:vehicle._israelRegistration,error:null,technical:vehicle._registryTechnical,technicalError:vehicle._registryTechnicalError});
+  else registryPromise=byVinRegistration(normalized).then(function(registration){if(!registration||usable(vehicle.DriveType))return{record:registration,error:null,technical:null};return modelSpecifications(registration).then(function(technical){return{record:registration,error:null,technical:technical}},function(error){return{record:registration,error:null,technical:null,technicalError:error}})},function(error){return{record:null,error:error,technical:null}});
+  var israelPlate=mode=="plate"?plate:(vehicle._israelRegistration&&vehicle._israelRegistration.mispar_rechev);
+  var recallPromise=mode=="vin"&&!vehicle._israelRegistration?nhtsaRecallList(vehicle):israelPlate?ckanSearch(OPEN_RECALL_RESOURCE,{MISPAR_RECHEV:Number(israelPlate)},20):Promise.resolve([]);
+  recallPromise=recallPromise.then(function(result){return{items:Array.isArray(result)?result:result.records||[],error:null}},function(error){return{items:[],error:error}});
+  return Promise.all([recallPromise,registryPromise]).then(function(results){var recallResult=results[0],registryResult=results[1],items=recallResult.items;
+   var localRecord=registryResult.record,lookupPlate=mode=="plate"?plate:(localRecord&&localRecord.mispar_rechev),vehicleTechnical=registryResult.technical||vehicle._registryTechnical;
+   if(lookupPlate){lastCheckedPlateForMechanics=String(lookupPlate);$("#callMechanicBeforePurchase").hidden=false}
+   var historyPromise=lookupPlate?vehicleHistory(lookupPlate):Promise.resolve(null);
+   var supplementalPromise=lookupPlate?vehicleSupplementalData(lookupPlate):Promise.resolve(null);
+   var recallDetailsPromise=israelPlate?recallCatalogDetails(items.slice(0,8)):Promise.resolve([]);
+   var driveVehicle=mode=="plate"?vehicle.vpicVehicle:vehicle,registryDrive=vehicleTechnical&&vehicleTechnical.hanaa_nm,publishedDrive=mode=="plate"?vehicle.driveType:vehicle.DriveType;
+   var driveLookupPromise=exactDriveTypeLabel(publishedDrive)||exactDriveTypeLabel(registryDrive)?Promise.resolve({value:"",error:null}):fuelEconomyDrive(driveVehicle,vehicleTechnical).then(function(value){return{value:value,error:null}},function(error){return{value:"",error:error}});
+   return Promise.all([historyPromise,driveLookupPromise,supplementalPromise,recallDetailsPromise]).then(function(data){
+   var history=data[0],internetDrive=data[1],supplemental=data[2],recallDetails=data[3],resolvedDrive=exactDriveTypeLabel(publishedDrive)||exactDriveTypeLabel(registryDrive)||internetDrive.value;
+   var fields=[];
+   if(mode=="plate"){
+    var tech=vehicleTechnical;
+    $("#liveTitle").textContent=record?([record.tozeret_nm,record.kinuy_mishari||record.degem_nm,record.shnat_yitzur].filter(usable).join(" ")||"Автомобиль из реестра"):"Автомобиль по номеру "+(window.formatIsraeliPlate?window.formatIsraeliPlate(plate):plate);
+    setVehicleContext($("#liveTitle").textContent,plate);
+    $("#liveSummary").textContent=record?"Найдена запись в открытом реестре транспорта. Показаны только опубликованные поля."+(vehicle.technicalError?" Справочник характеристик недоступен: "+vehicle.technicalError.message:"")+(vehicle.driveError?" Точный привод по VIN не удалось проверить: "+vehicle.driveError.message:"")+(internetDrive.value?" Привод дополнительно подтверждён по каталогу FuelEconomy.gov для совпавших модели, года и объёма двигателя.":"")+(internetDrive.error?" Проверка привода в дополнительном каталоге не удалась: "+internetDrive.error.message:""):"В текущем реестре нет карточки машины; проверяем доступную историю по госномеру.";
+    var displacement=tech&&(tech.nefah_manoa||tech.nefach_manoa);
+    fields=[fact("Госномер",window.formatIsraeliPlate?window.formatIsraeliPlate(plate):plate),fact("Марка",record&&record.tozeret_nm),fact("Модель",record&&(record.kinuy_mishari||record.degem_nm)),fact("Год выпуска",record&&record.shnat_yitzur),fact("Топливо",record&&record.sug_delek_nm),fact("Цвет",record&&record.tzeva_rechev),fact("Последний техосмотр",record&&record.mivchan_acharon_dt),fact("Срок лицензии",record&&record.tokef_dt),fact("VIN / номер шасси",registrationChassis(record)),
+     fact("Объём двигателя",usable(displacement)?(Number(displacement)/1000).toLocaleString("ru-RU",{maximumFractionDigits:1})+" л":""),fact("Мощность",tech&&usable(tech.koah_sus)?tech.koah_sus+" л.с.":""),fact("Привод",resolvedDrive||driveTypeLabel(publishedDrive)||driveTypeLabel(registryDrive)||"Не указан в открытых данных"),fact("Коробка передач",tech&&tech.automatic_ind!==null&&tech.automatic_ind!==undefined?(Number(tech.automatic_ind)?"Автомат":"Механическая"):""),fact("Тип кузова",tech&&tech.merkav),fact("CO₂, г/км",tech&&tech.kamut_CO2)];
+   }else{
+    $("#liveTitle").textContent=[vehicle.Make,vehicle.Model,vehicle.ModelYear].filter(usable).join(" ")||"Данные VIN";
+    setVehicleContext($("#liveTitle").textContent,normalized);
+    var specificationError=registryResult.technicalError||vehicle._registryTechnicalError;
+    $("#liveSummary").textContent=(vehicle._israelRegistration?"Характеристики получены из реестра Минтранса Израиля.":"Характеристики расшифрованы NHTSA vPIC. Список отзывов относится к марке, модели и году, а не подтверждает статус конкретного VIN.")+(specificationError?" Справочник характеристик недоступен: "+specificationError.message:"")+(internetDrive.value?" Привод дополнительно подтверждён по каталогу FuelEconomy.gov для совпавших модели, года и объёма двигателя.":"")+(internetDrive.error?" Проверка привода в дополнительном каталоге не удалась: "+internetDrive.error.message:"");
+    fields=[fact("VIN",vehicle.VIN||normalized),fact("Марка",vehicle.Make),fact("Модель",vehicle.Model),fact("Год выпуска",vehicle.ModelYear),fact("Объём двигателя",usable(vehicle.DisplacementL)?vehicle.DisplacementL+" л":""),fact("Мощность",usable(vehicle.EngineHP)?vehicle.EngineHP+" л.с.":""),fact("Привод",resolvedDrive||driveTypeLabel(vehicle.DriveType)||driveTypeLabel(vehicleTechnical&&vehicleTechnical.hanaa_nm)||"Не указан в открытых данных"),fact("Коробка передач",vehicle.TransmissionStyle),fact("Тип кузова",vehicle.BodyClass),fact("Топливо",vehicle.FuelTypePrimary)];
+    if(localRecord)fields.push(fact("Госномер Израиля",window.formatIsraeliPlate?window.formatIsraeliPlate(localRecord.mispar_rechev):localRecord.mispar_rechev),fact("Последний техосмотр",localRecord.mivchan_acharon_dt),fact("Срок лицензии",localRecord.tokef_dt));
+   }
+   if(lookupPlate)fields=fields.concat(supplementalFacts(supplemental));
+   var mechanicUpdateError=null;
+   if(window.updateMechanicVehicle){
+    try{
+     var mechanicRecord=localRecord||record,engineCode=mechanicRecord&&(mechanicRecord.degem_manoa||mechanicRecord.mispar_manoa),engineVolume=vehicleTechnical&&(vehicleTechnical.nefach_manoa||vehicleTechnical.nefah_manoa);
+     window.updateMechanicVehicle({identifier:lookupPlate&&window.formatIsraeliPlate?window.formatIsraeliPlate(lookupPlate):lookupPlate||normalized,plate:lookupPlate||"",make:mechanicRecord&&mechanicRecord.tozeret_nm||vehicle.Make||"",model:mechanicRecord&&(mechanicRecord.kinuy_mishari||mechanicRecord.degem_nm)||vehicle.Model||"",year:mechanicRecord&&mechanicRecord.shnat_yitzur||vehicle.ModelYear||"",engine:[engineCode,usable(engineVolume)?String(engineVolume)+" cm3":"",vehicle.Engine].filter(usable).join(" "),fuel:mechanicRecord&&mechanicRecord.sug_delek_nm||vehicle.FuelTypePrimary||"",mileage:history&&history.mileage.records[0]&&history.mileage.records[0].kilometer_test_aharon||""})
+    }catch(error){mechanicUpdateError=error;console.error("Не удалось передать данные автомобиля в раздел механика:",error)}
+   }
+   if(mechanicUpdateError)$("#liveSummary").textContent+=" Раздел механика не обновлён: "+mechanicUpdateError.message;
+   renderVehicleHistory(lookupPlate,localRecord&&localRecord.mivchan_acharon_dt,localRecord&&localRecord.tokef_dt,history,registryResult.error,mode);
+   renderFacts(fields);
+   renderRecallResults(items,israelPlate?"plate":mode,recallResult.error,recallDetails);
+   $("#lookupStatus").textContent="Запрос завершён";
+   var vehicleResourceId=localRecord&&localRecord._vehicleResourceId||VEHICLE_RESOURCE,vehicleResourceUrl="https://data.gov.il/api/3/action/datastore_search?resource_id="+encodeURIComponent(vehicleResourceId);
+   var sources=mode=="plate"||vehicle._israelRegistration?'Источники: <a href="'+vehicleResourceUrl+'" target="_blank" rel="noopener">data.gov.il — найденный реестр автомобилей</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+MODEL_RESOURCE+'" target="_blank" rel="noopener">технические характеристики моделей</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+OPEN_RECALL_RESOURCE+'" target="_blank" rel="noopener">незавершённые отзывы</a> · <a href="https://vpic.nhtsa.dot.gov/api/" target="_blank" rel="noopener">NHTSA vPIC — привод по VIN, если распознаётся</a>':'Источники: <a href="https://vpic.nhtsa.dot.gov/api/" target="_blank" rel="noopener">NHTSA vPIC</a> · <a href="https://api.nhtsa.gov/recalls/recallsByVehicle" target="_blank" rel="noopener">NHTSA recalls</a>'+(localRecord?' · <a href="'+vehicleResourceUrl+'" target="_blank" rel="noopener">data.gov.il — реестр автомобиля</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+MODEL_RESOURCE+'" target="_blank" rel="noopener">характеристики модели</a>':'');
+   $("#liveSources").innerHTML=sources+' · <a href="https://www.fueleconomy.gov/feg/ws/index.shtml" target="_blank" rel="noopener">FuelEconomy.gov — привод для подходящих моделей рынка США</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+MILEAGE_RESOURCE+'" target="_blank" rel="noopener">Минтранс: показания техосмотра</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+OWNER_HISTORY_RESOURCE+'" target="_blank" rel="noopener">Минтранс: история владения</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+ADDITIONAL_VEHICLE_RESOURCE+'" target="_blank" rel="noopener">Минтранс: шины и поле фаркопа</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+PARKING_TAG_RESOURCE+'" target="_blank" rel="noopener">Минтранс: парковочный знак</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+SAFETY_DISCOUNT_RESOURCE+'" target="_blank" rel="noopener">Минтранс: право на скидку после установки систем безопасности</a> · <a href="https://data.gov.il/api/3/action/datastore_search?resource_id='+RECALL_CATALOG_RESOURCE+'" target="_blank" rel="noopener">Минтранс: каталог отзывных кампаний</a>';
+   });
+  }).catch(function(error){$("#lookupStatus").textContent="Не удалось загрузить данные";$("#liveSummary").textContent="Ошибка запроса открытого источника: "+error.message;setVehicleContext("Не удалось получить автомобиль");renderVehicleHistory(null,null,null,null,error,mode);renderFacts([]);$("#liveRecalls").textContent="Данные об отзывах недоступны из-за ошибки запроса."});
+ }).catch(function(error){$("#lookupStatus").textContent="Не удалось загрузить данные";$("#liveSummary").textContent="Ошибка запроса открытого источника: "+error.message;setVehicleContext("Не удалось получить автомобиль");renderVehicleHistory(null,null,null,null,error,mode);renderFacts([]);$("#liveRecalls").textContent="Данные об отзывах недоступны из-за ошибки запроса."});
+}
+/* nav */
+$("#nav").innerHTML=h(NAV.map(function(n){return'<button data-go="'+n[0]+'" data-n="'+n[0]+'">'+n[1]+'</button>'}))+'<a href="mechanics.html">Механики</a>';
+$("#six").innerHTML=h(SIX.map(function(s){return'<button class="card" style="text-align:left" data-go="'+s[2]+'"><h3 style="margin-bottom:8px">'+s[0]+'</h3><p class="sub" style="margin:0">'+s[1]+'</p></button>'}));
+$("#allsec").innerHTML=h(SEC.map(function(g){return'<div class="card" style="margin-top:20px"><h3>'+g[0]+'</h3><div class="grid g3" style="margin:0;gap:12px">'+h(g[1].map(function(t){return'<button class="tile go" data-go="'+(LINK[t]||"report")+'">'+t+'<em>Проверить источник</em></button>'}))+'</div></div>'}));
+/* routing: plain #name */
+var ROUTES=NAV.map(function(n){return n[0]});
+function route(){var r=(location.hash||"#home").slice(1);if(ROUTES.indexOf(r)<0)r="home";
+ $$(".page").forEach(function(p){p.classList.remove("on")});
+ if(r=="home"){$("#p-home").classList.add("on");$("#shell").style.display="none"}
+ else{$("#shell").style.display="";$("#p-"+r).classList.add("on");$$("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.n==r)})}
+ scrollTo(0,0);if(matchMedia("(max-width:860px)").matches){var activeNav=$("#nav button.on");if(activeNav)activeNav.scrollIntoView({block:"nearest",inline:"center"})}placeAll();reveal();count(); var t={home:"Проверка авто",report:"Отчёт по авто",mileage:"Пробег",owners:"Записи в истории владения",price:"Цена на рынке",all:"Все разделы"};document.title="Авточек — "+t[r]}
+function syncPlateSearchControls(segment){
+ var home=segment.dataset.seg=="home",vin=$("button.on",segment).dataset.m=="vin",input=home?$("#hin"):$("#rin"),country=home?$("#homePlateCountry"):$("#reportPlateCountry");
+ country.hidden=vin;
+ input.inputMode=!vin&&country.value=="IL"?"numeric":"text";
+ input.placeholder=vin?(home?"Введите VIN":"Введите VIN (17 символов)"):(country.value=="IL"?"Введите госномер":"Введите госномер");
+ if(home)$("#hex").textContent=vin?"Например: 17-значный VIN":country.value=="IL"?"Например: 12-345-67 или 123-45-678":"Для "+(country.value=="RU"?"России":"Украины")+" — только ссылки на поиск";
+}
+document.addEventListener("click",function(e){
+ var check=e.target.closest("[data-check]");if(check){var home=check.dataset.check=="home",sourceSeg=$('[data-seg="'+(home?"home":"rep")+'"]'),mode=$("button.on",sourceSeg).dataset.m,value=(home?$("#hin"):$("#rin")).value,countryCode=(home?$("#homePlateCountry"):$("#reportPlateCountry")).value;
+  if(home){var reportSeg=$('[data-seg="rep"]');$$("button",reportSeg).forEach(function(b){b.classList.toggle("on",b.dataset.m==mode)});$("#reportPlateCountry").value=countryCode;syncPlateSearchControls(reportSeg);place(reportSeg,1);$("#rin").value=value;location.hash="report";if(location.hash=="#report")route()}
+  runLookup(mode,value,countryCode);return}
+ var g=e.target.closest("[data-go]");if(g&&!e.target.closest("[data-m]")){location.hash=g.dataset.go;if(location.hash=="#"+g.dataset.go)route();return}
+ var m=e.target.closest("[data-m]");if(m){var seg=m.parentNode;$$("button",seg).forEach(function(b){b.classList.toggle("on",b===m)});place(seg,1);syncPlateSearchControls(seg)}});
+document.addEventListener("change",function(e){var select=e.target.closest(".plate-country");if(select)syncPlateSearchControls(select.closest(".search").previousElementSibling||$('[data-seg="'+(select.id=="homePlateCountry"?"home":"rep")+'"]'))});
+$("#callMechanicBeforePurchase").addEventListener("click",function(){
+ var plate=window.formatIsraeliPlate?window.formatIsraeliPlate(lastCheckedPlateForMechanics):lastCheckedPlateForMechanics;
+ window.location.href="mechanics.html?purchaseCheck=1&plate="+encodeURIComponent(plate);
+});
+$("#share").onclick=function(){var b=this;try{navigator.clipboard.writeText(location.href)}catch(e){}b.textContent="Ссылка скопирована";setTimeout(function(){b.textContent="Поделиться"},1800)};
+function calculateMarketData(){
+ var asking=Number($("#askingPrice").value),values=$("#marketPrices").value.split(/[\r\n;]+/).map(function(v){return Number(v.replace(/[^\d]/g,""))}).filter(function(v){return Number.isFinite(v)&&v>0});
+ if(!Number.isFinite(asking)||asking<=0)return{error:"Введите цену проверяемого авто."};
+ if(values.length<5||values.length>10)return{error:"Укажите от 5 до 10 цен, по одной на строку."};
+ values.sort(function(a,b){return a-b});var middle=Math.floor(values.length/2),median=values.length%2?values[middle]:(values[middle-1]+values[middle])/2,pct=(asking/median-1)*100;
+ return{asking:asking,median:median,percent:pct,count:values.length};
+}
+window.calculateMarketData=calculateMarketData;
+$("#calcMarket").onclick=function(){
+ var result=calculateMarketData();if(result.error){$("#marketResult").textContent=result.error;return}
+ var sign=result.percent>0?"+":"";
+ $("#marketResult").textContent="Медиана: "+result.median.toLocaleString("ru-RU")+" ₪ · цена "+sign+result.percent.toFixed(1).replace(".",",")+"% к медиане.";
+};
+function place(s,mv){var i=$(":scope>i",s),b=$("button.on",s);if(!i||!b||!b.offsetWidth)return;i.style.width=b.offsetWidth+"px";i.style.transform="translateX("+b.offsetLeft+"px)";if(mv){i.classList.remove("mv");void i.offsetWidth;i.classList.add("mv")}}
+function placeAll(){$$(".seg").forEach(function(s){place(s)})}
+$$(".seg").forEach(function(s){s.insertBefore(document.createElement("i"),s.firstChild)});
+$$(".hero .c>*").forEach(function(e,i){e.style.setProperty("--k",i)});
+var io=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("rv");io.unobserve(e.target)}})},{threshold:.06}):null;
+function reveal(){var pg=$(".page.on");if(!pg)return;$$("tbody tr",pg).forEach(function(r,i){r.style.setProperty("--r",i)});if(!io)return;$$(".card,.dark,.note,.tile,.how .n,.faq>div>div",pg).forEach(function(e,i){e.classList.remove("rv");e.classList.add("pre");e.style.setProperty("--d",(i%5)*.07+"s");io.observe(e)})}
+function count(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;$$(".page.on .ring b").forEach(function(b){var n=+(b.dataset.n||b.textContent);b.dataset.n=n;var t0=performance.now();(function f(t){var k=Math.min(1,Math.max(0,(t-t0-250)/1400));k=1-Math.pow(1-k,3);b.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)})(t0)})}
+addEventListener("resize",placeAll);addEventListener("load",placeAll);requestAnimationFrame(placeAll);setTimeout(placeAll,300);
+addEventListener("hashchange",route);route();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeAll);
+</script>
+<script src="ad-check.js"></script>
+<script src="plate-format.js"></script>
+<script src="location-preferences.js"></script>
+</body></html>

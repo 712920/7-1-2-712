@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Авточек — Помощник объявлений</title>
+  <link rel="stylesheet" href="mechanics.css">
+</head>
+<body class="mechanics-site">
+  <button class="mechanics-menu-backdrop" type="button" aria-label="Закрыть меню" data-mechanics-menu-backdrop hidden></button>
+  <header class="mechanics-mobilebar">
+    <button class="btn btn-ghost mechanics-menu-toggle" type="button" aria-expanded="false" aria-controls="mechanicsSidebar" data-mechanics-menu-toggle>☰ Меню</button>
+    <a class="btn btn-ghost" href="mechanics.html">← К каталогу механиков</a>
+  </header>
+  <div class="mechanics-layout">
+    <aside class="mechanics-sidebar" id="mechanicsSidebar" data-mechanics-sidebar>
+      <a class="mechanics-brand" href="mechanics.html">Авточек <span>Механики</span></a>
+      <a class="btn btn-secondary mechanics-back" href="Авточек — проверка авто по VIN.html">← Назад к проверке авто</a>
+      <nav class="mechanics-nav" aria-label="Раздел механиков">
+        <a href="mechanics.html">Механики</a>
+        <a href="mechanic-tools.html">Для механиков</a>
+        <a href="young-mechanic.html">Молодой механик</a>
+      </nav>
+      <a class="mechanics-admin-link" href="admin-helper.html" aria-current="page">Помощник для объявлений</a>
+    </aside>
+    <main class="mechanics-main">
+      <div class="mechanics-content">
+        <div class="eyebrow">Локальный инструмент</div>
+        <h1>Помощник для объявлений</h1>
+        <p class="sub">Заполните сведения и получите готовый объект для массива <code>AUTOCHECK_MECHANICS_DATA</code> в <code>mechanics-data.js</code>. Эта страница ничего не отправляет и не сохраняет.</p>
+        <form id="mechanicRecordForm" class="mechanics-admin-form" novalidate>
+          <label class="field">Имя или название гаража
+            <input class="field" id="recordName" maxlength="80" required>
+          </label>
+          <label class="field">Телефон
+            <input class="field" id="recordPhone" type="tel" inputmode="tel" maxlength="20" placeholder="050-123-4567" required>
+          </label>
+          <label class="field">Город
+            <input class="field" id="recordCity" maxlength="80" required>
+          </label>
+          <label id="recordAddressField" class="field">Адрес мастерской
+            <input class="field" id="recordAddress" maxlength="200">
+          </label>
+          <label class="chip-check"><input id="recordMobileService" type="checkbox"> Выезжает к клиенту</label>
+          <label class="field">Описание услуг
+            <textarea class="field" id="recordDescription" maxlength="1200" required></textarea>
+          </label>
+          <fieldset class="directory-fieldset">
+            <legend>Категории услуг</legend>
+            <div class="chip-grid">
+              <label class="chip-check"><input type="checkbox" name="services" value="engine"> Двигатель</label>
+              <label class="chip-check"><input type="checkbox" name="services" value="electrics"> Электрика</label>
+              <label class="chip-check"><input type="checkbox" name="services" value="brakes"> Тормоза</label>
+              <label class="chip-check"><input type="checkbox" name="services" value="ac"> Кондиционер</label>
+              <label class="chip-check"><input type="checkbox" name="services" value="body"> Кузов</label>
+              <label class="chip-check"><input type="checkbox" name="services" value="tires"> Шины</label>
+              <label class="chip-check"><input type="checkbox" name="services" value="diagnostics"> Диагностика</label>
+            </div>
+          </fieldset>
+          <label class="field">Часы работы
+            <input class="field" id="recordHours" maxlength="120">
+          </label>
+          <label class="chip-check"><input id="recordPurchaseCheck" type="checkbox"> Выезд на проверку перед покупкой</label>
+          <div id="recordPurchaseFields" class="mechanics-admin-form" hidden>
+            <label class="field">Районы выезда
+              <input class="field" id="recordTravelAreas" maxlength="200">
+            </label>
+            <label class="field">Цена, ₪
+              <input class="field money" id="recordTravelPrice" type="number" min="0" max="100000" step="1">
+            </label>
+            <label class="chip-check"><input id="recordPriceNegotiable" type="checkbox"> По договорённости</label>
+            <fieldset class="directory-fieldset">
+              <legend>Что входит в проверку</legend>
+              <div class="chip-grid">
+                <label class="chip-check"><input type="checkbox" name="travelIncludes" value="body"> Кузов</label>
+                <label class="chip-check"><input type="checkbox" name="travelIncludes" value="engine"> Двигатель</label>
+                <label class="chip-check"><input type="checkbox" name="travelIncludes" value="transmission"> Коробка</label>
+                <label class="chip-check"><input type="checkbox" name="travelIncludes" value="computer_diagnostics"> Компьютерная диагностика</label>
+                <label class="chip-check"><input type="checkbox" name="travelIncludes" value="test_drive"> Тест-драйв</label>
+                <label class="chip-check"><input type="checkbox" name="travelIncludes" value="documents"> Проверка документов</label>
+              </div>
+            </fieldset>
+          </div>
+          <label class="field">Фотографии (имена файлов через запятую)
+            <input class="field" id="recordPhotos" maxlength="500" placeholder="garage.jpg, mechanic-1.webp">
+          </label>
+          <p class="mechanic-note">Файлы положите в <code>images/mechanics</code>. Разрешены JPG, PNG и WebP.</p>
+          <button class="btn btn-primary" type="submit">Сформировать объект</button>
+        </form>
+        <p id="helperStatus" class="sub" role="status" aria-live="polite"></p>
+        <textarea id="mechanicRecordOutput" class="field mechanics-admin-output" aria-label="Сгенерированный объект объявления" spellcheck="false" hidden></textarea>
+        <button id="copyMechanicRecord" class="btn btn-ghost" type="button" hidden>Скопировать объект</button>
+      </div>
+    </main>
+  </div>
+  <script src="admin-helper.js"></script>
+  <script src="mechanics-nav.js"></script>
+</body>
+</html>
